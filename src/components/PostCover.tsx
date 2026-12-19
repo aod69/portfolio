@@ -19,7 +19,7 @@ export default function PostCover({ post, size = 'card' }: { post: Post; size?: 
   const p = PRODUCTS[post.tag.toLowerCase()] ?? { abbr: post.tag.slice(0, 3) || 'PP', bg: 'var(--accent)', fg: 'var(--on-accent)' }
   const tile = size === 'hero' ? 'w-24 h-24 text-2xl rounded-3xl' : 'w-16 h-16 text-base rounded-2xl'
   return (
-    <div className={`relative w-full ${size === 'hero' ? 'aspect-[21/9]' : 'aspect-video'} bg-surface-2 grid-bg overflow-hidden flex flex-col items-center justify-center gap-3`} aria-hidden="true">
+    <div className={`relative w-full ${size === 'hero' ? 'aspect-[21/9]' : 'aspect-video'} bg-surface-2 overflow-hidden flex flex-col items-center justify-center gap-3`} aria-hidden="true">
       <span className="absolute -right-10 -bottom-16 w-56 h-56 rounded-full border border-line" />
       <span className="absolute -left-12 -top-14 w-40 h-40 rounded-full border border-line" />
       <span className={`relative ${tile} font-display font-bold flex items-center justify-center shadow-sm`} style={{ background: p.bg, color: p.fg }}>

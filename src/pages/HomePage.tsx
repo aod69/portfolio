@@ -46,7 +46,7 @@ export default function HomePage() {
   return (
     <>
       {/* Accueil */}
-      <section className="border-b border-line grid-bg">
+      <section className="border-b border-line">
         <div className={`${wrap} pt-16 md:pt-24 pb-16 md:pb-20 flex flex-wrap gap-12 items-center`}>
           <div className="flex-[999_1_540px] min-w-0 flex flex-col gap-6">
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-accent">{profile.role}</p>

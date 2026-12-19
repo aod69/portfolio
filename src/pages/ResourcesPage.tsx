@@ -26,7 +26,7 @@ export default function ResourcesPage() {
 
   return (
     <>
-      <section className="border-b border-line grid-bg">
+      <section className="border-b border-line">
         <div className="max-w-[1160px] mx-auto px-6 pt-16 pb-12 md:pt-20 flex flex-col gap-4">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-accent">Ressources Power Platform</p>
           <h1 className="text-[38px] md:text-[52px] font-bold tracking-tight leading-[1.05]">Applications, astuces et tutoriels</h1>
