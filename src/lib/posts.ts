@@ -75,6 +75,19 @@ export function getPost(slug: string): Post | undefined {
   return posts.find((p) => p.slug === slug)
 }
 
+export function readingTime(post: Post): number {
+  const words = post.content.split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.round(words / 200))
+}
+
+export function relatedPosts(post: Post, limit = 3): Post[] {
+  const score = (p: Post) => (p.tag && p.tag === post.tag ? 2 : 0) + (p.type === post.type ? 1 : 0)
+  return posts
+    .filter((p) => p.slug !== post.slug)
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, limit)
+}
+
 export function formatDate(iso: string): string {
   if (!iso) return ''
   const d = new Date(iso)

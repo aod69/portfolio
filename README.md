@@ -24,6 +24,13 @@ C'est aussi là que tu renseignes :
 
 Un champ laissé vide masque simplement le bouton ou l'image correspondant.
 
+Deux sections n'apparaissent que lorsque tu les remplis dans `src/content.ts` :
+
+- `certifications` : tes certifications Microsoft (PL-900, PL-200…), avec le lien vers ton badge Microsoft Learn ;
+- `testimonials` : des recommandations réelles, par exemple copiées depuis LinkedIn (avec l'accord de leur auteur).
+
+Le bloc « En ce moment » (`now`) et la disponibilité (`availability`) se mettent à jour au même endroit.
+
 ## Mise en ligne sur Cloudflare Pages (une seule fois)
 
 1. **GitHub** : crée un dépôt (ex. `portfolio`) et envoie-y ce dossier :

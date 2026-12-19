@@ -12,7 +12,33 @@ export const profile = {
   linkedin: '', // ex. 'https://www.linkedin.com/in/ton-profil'
   cvUrl: '', // ex. '/cv-elhadj-diallo.pdf' (dépose ton CV dans public/)
   photoUrl: '', // ex. '/photo.jpg' (dépose la photo dans public/)
+  availability: 'Ouvert à un CDI · Disponible pour échanger',
+  siteUrl: 'https://elhadj-diallo.pages.dev', // à remplacer par ton domaine quand il sera branché
 }
+
+// Ma façon de mener un projet Power Platform.
+export const method = [
+  { step: '01', title: 'Cadrer', text: 'Recueil du besoin avec les métiers, analyse du processus actuel et des irritants.' },
+  { step: '02', title: 'Concevoir', text: 'Modèle de données Dataverse, parcours utilisateur et architecture de la solution.' },
+  { step: '03', title: 'Construire', text: 'Applications, flux et rapports développés par itérations, testés avec les utilisateurs.' },
+  { step: '04', title: 'Déployer', text: 'Solutions gérées, environnements DEV / TEST / PROD et mises en production maîtrisées.' },
+  { step: '05', title: 'Faire adopter', text: 'Formation, documentation, support et amélioration continue après la mise en service.' },
+]
+
+// Ce sur quoi je travaille ou que j'apprends en ce moment.
+export const now = [
+  "Intégrer l'IA dans les solutions Power Platform de ma mission actuelle.",
+  "Approfondir les agents IA et le protocole MCP pour automatiser des processus.",
+  'Faire tourner mes deux SaaS, Gestion Stock Pro et TransaHub, en production.',
+]
+
+// Certifications : ajoute-les ici, la section apparaîtra automatiquement.
+// ex. { code: 'PL-200', title: 'Power Platform Functional Consultant Associate', year: '2025', url: 'https://learn.microsoft.com/...' }
+export const certifications: { code: string; title: string; year: string; url?: string }[] = []
+
+// Recommandations : copie ici des recommandations LinkedIn réelles, la section apparaîtra automatiquement.
+// ex. { quote: '…', author: 'Prénom Nom', role: 'Product Manager, Entreprise' }
+export const testimonials: { quote: string; author: string; role: string }[] = []
 
 export const keyFigures = [
   { value: '250 h/an', label: "gagnées sur un seul processus d'achat" },
@@ -40,6 +66,11 @@ export const featured = {
   context: "Grand groupe de l'énergie · Mission Evolutec",
   title: "Digitalisation des demandes d'achat",
   text: "Application Power Apps sur Dataverse et 13 flux Power Automate pour un département de 20 personnes. Chaque demande est suivie de bout en bout, avec une traçabilité jusqu'à la ligne budgétaire, un point bien accueilli lors de l'audit.",
+  caseStudy: [
+    { label: 'Contexte', text: "Plus de 1 000 demandes d'achat par an, suivies à la main par un département de 20 personnes." },
+    { label: 'Solution', text: 'Une application Power Apps sur Dataverse, orchestrée par 13 flux Power Automate, du dépôt de la demande à la ligne budgétaire.' },
+    { label: 'Résultat', text: "Environ 15 minutes gagnées par demande, plus de 250 heures par an, et une traçabilité saluée lors de l'audit." },
+  ],
   tags: ['Power Apps', 'Dataverse', 'Power Automate'],
   stats: [
     { value: '1 000+', label: 'demandes / an' },

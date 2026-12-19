@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { formatDate, getPost, TYPE_LABELS, TYPE_STYLES } from '../lib/posts'
+import { formatDate, getPost, readingTime, relatedPosts, TYPE_LABELS, TYPE_STYLES } from '../lib/posts'
+import PostCard from '../components/PostCard'
 import { profile } from '../content'
 import NotFoundPage from './NotFoundPage'
 
@@ -18,6 +19,7 @@ export default function PostPage() {
   }, [post])
 
   if (!post) return <NotFoundPage />
+  const related = relatedPosts(post)
 
   return (
     <article className="max-w-[760px] mx-auto px-6 py-14 md:py-20 flex flex-col gap-6">
@@ -30,7 +32,10 @@ export default function PostPage() {
       </span>
       <h1 className="text-[34px] md:text-[44px] font-bold tracking-tight leading-tight">{post.title}</h1>
       {post.excerpt && <p className="text-lg md:text-xl leading-relaxed text-slate-600">{post.excerpt}</p>}
-      {post.date && <p className="text-sm text-slate-500">Publié le {formatDate(post.date)}</p>}
+      <p className="text-sm text-slate-500">
+        {post.date ? `Publié le ${formatDate(post.date)} · ` : ''}
+        {readingTime(post)} min de lecture
+      </p>
       {post.cover && <img src={post.cover} alt="" className="w-full rounded-2xl border border-slate-200" />}
       <div className="prose prose-slate prose-lg max-w-none prose-headings:font-display prose-a:text-accent prose-code:before:content-none prose-code:after:content-none prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded">
         <Markdown remarkPlugins={[remarkGfm]}>{post.content}</Markdown>
@@ -46,6 +51,14 @@ export default function PostPage() {
           Me contacter →
         </Link>
       </div>
+      {related.length > 0 && (
+        <aside className="mt-8 flex flex-col gap-5" aria-label="À lire aussi">
+          <h2 className="text-2xl font-bold">À lire aussi</h2>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-4">
+            {related.map((p) => <PostCard key={p.slug} post={p} />)}
+          </div>
+        </aside>
+      )}
     </article>
   )
 }

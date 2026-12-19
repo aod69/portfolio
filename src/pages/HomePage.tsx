@@ -4,7 +4,11 @@ import PostCard from '../components/PostCard'
 import TypeFilter, { type Filter } from '../components/TypeFilter'
 import { posts } from '../lib/posts'
 import {
+  certifications,
   expertise,
+  method,
+  now,
+  testimonials,
   featured,
   keyFigures,
   profile,
@@ -44,6 +48,12 @@ export default function HomePage() {
       {/* Hero */}
       <section className={`${wrap} pt-16 md:pt-22 pb-16 md:pb-18 flex flex-wrap gap-12 items-center`}>
         <div className="flex-[999_1_560px] min-w-0 flex flex-col gap-6">
+          {profile.availability && (
+            <p className="self-start inline-flex items-center gap-2 text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+              <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true" />
+              {profile.availability}
+            </p>
+          )}
           <p className={eyebrow}>{profile.role}</p>
           <h1 className="text-[38px] sm:text-[48px] md:text-[56px] leading-[1.08] font-bold tracking-tight">{profile.headline}</h1>
           <p className="text-lg md:text-[19px] leading-relaxed text-slate-600 max-w-[640px]">{profile.intro}</p>
@@ -107,6 +117,23 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Méthode */}
+      <section id="methode" className={`${wrap} pt-18 pb-6 flex flex-col gap-8 scroll-mt-20`}>
+        <div className="flex flex-col gap-3 max-w-[720px]">
+          <p className={eyebrow}>Ma méthode</p>
+          <h2 className={h2}>Du besoin métier à l'adoption</h2>
+        </div>
+        <ol className="list-none m-0 p-0 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4">
+          {method.map((m) => (
+            <li key={m.step} className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-2">
+              <span className="font-display text-sm font-bold text-accent">{m.step}</span>
+              <h3 className="text-lg font-bold">{m.title}</h3>
+              <p className="text-[15px] leading-relaxed text-slate-600">{m.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* Réalisations */}
       <section id="realisations" className={`${wrap} pt-18 pb-12 flex flex-col gap-10 scroll-mt-20`}>
         <div className="flex flex-col gap-3 max-w-[720px]">
@@ -117,7 +144,14 @@ export default function HomePage() {
           <div className="flex-[999_1_480px] min-w-0 flex flex-col gap-4">
             <p className="text-[13px] font-semibold uppercase tracking-wider text-accent">{featured.context}</p>
             <h3 className="text-[26px] md:text-[28px] font-bold">{featured.title}</h3>
-            <p className="text-[17px] leading-relaxed text-slate-700">{featured.text}</p>
+            <dl className="flex flex-col gap-3 m-0">
+              {featured.caseStudy.map((c) => (
+                <div key={c.label} className="grid grid-cols-[100px_1fr] gap-4 items-baseline">
+                  <dt className="text-sm font-semibold text-slate-500 uppercase tracking-wider">{c.label}</dt>
+                  <dd className="m-0 text-base leading-relaxed text-slate-700">{c.text}</dd>
+                </div>
+              ))}
+            </dl>
             <div className="flex flex-wrap gap-2">{featured.tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
           </div>
           <div className="flex-[1_1_340px] grid grid-cols-2 gap-4 content-start">
@@ -226,8 +260,34 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Certifications (affichée seulement si la liste est remplie) */}
+      {certifications.length > 0 && (
+        <section id="certifications" className={`${wrap} pt-24 flex flex-col gap-8 scroll-mt-20`}>
+          <h2 className={h2}>Certifications</h2>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-4">
+            {certifications.map((c) => {
+              const inner = (
+                <>
+                  <span className="font-display text-2xl font-bold text-accent">{c.code}</span>
+                  <span className="text-[15px] font-medium leading-snug">{c.title}</span>
+                  <span className="text-sm text-slate-500">Microsoft · {c.year}</span>
+                </>
+              )
+              const cls = 'bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-1.5 text-ink no-underline'
+              return c.url ? (
+                <a key={c.code} href={c.url} target="_blank" rel="noopener noreferrer" className={`${cls} hover:border-slate-400`}>
+                  {inner}
+                </a>
+              ) : (
+                <div key={c.code} className={cls}>{inner}</div>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Parcours */}
-      <section id="parcours" className={`${wrap} py-24 flex flex-col gap-10 scroll-mt-20`}>
+      <section id="parcours" className={`${wrap} pt-24 pb-12 flex flex-col gap-10 scroll-mt-20`}>
         <h2 className={h2}>Parcours</h2>
         <ol className="flex flex-col list-none p-0 m-0">
           {timeline.map((t, i) => (
@@ -241,6 +301,41 @@ export default function HomePage() {
           ))}
         </ol>
       </section>
+
+      {/* En ce moment */}
+      <section className={`${wrap} pb-24`}>
+        <div className="bg-white border border-slate-200 rounded-2xl p-7 md:p-8 flex flex-wrap gap-x-10 gap-y-4">
+          <h2 className="flex-[0_0_200px] text-xl font-bold">En ce moment</h2>
+          <ul className="flex-[1_1_400px] m-0 p-0 list-none flex flex-col gap-3">
+            {now.map((n) => (
+              <li key={n} className="flex gap-3 text-base leading-relaxed text-slate-700">
+                <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
+                {n}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Recommandations (affichée seulement si la liste est remplie) */}
+      {testimonials.length > 0 && (
+        <section id="recommandations" className="bg-white border-t border-slate-200">
+          <div className={`${wrap} py-24 flex flex-col gap-10`}>
+            <h2 className={h2}>Ils ont travaillé avec moi</h2>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-6">
+              {testimonials.map((t) => (
+                <figure key={t.author} className="m-0 bg-slate-50 border border-slate-200 rounded-2xl p-7 flex flex-col gap-4">
+                  <blockquote className="m-0 text-base leading-relaxed text-slate-700">« {t.quote} »</blockquote>
+                  <figcaption className="mt-auto">
+                    <div className="font-semibold">{t.author}</div>
+                    <div className="text-sm text-slate-500">{t.role}</div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Contact */}
       <section id="contact" className="bg-ink text-white border-b border-slate-800 scroll-mt-20">
