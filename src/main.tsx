@@ -7,18 +7,21 @@ import HomePage from './pages/HomePage'
 import ResourcesPage from './pages/ResourcesPage'
 import PostPage from './pages/PostPage'
 import NotFoundPage from './pages/NotFoundPage'
+import { LangProvider } from './lib/i18n'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/ressources" element={<ResourcesPage />} />
-          <Route path="/ressources/:slug" element={<PostPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <LangProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/ressources" element={<ResourcesPage />} />
+            <Route path="/ressources/:slug" element={<PostPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </LangProvider>
   </StrictMode>,
 )

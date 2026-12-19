@@ -10,11 +10,16 @@ Site portfolio en React + Vite + Tailwind. Aucune base de données : tout le con
 4. Colle le modèle, remplis les champs du haut (`title`, `type`, `tag`, `excerpt`, `date`), mets `draft: false`, écris le contenu en dessous.
 5. **Commit changes**. Cloudflare remet le site à jour tout seul en une à deux minutes.
 
+**Version anglaise (facultative)** : crée un fichier du même nom dans `src/posts/en/` avec seulement `title`, `excerpt` et le texte en anglais. Sans ce fichier, la version anglaise du site affiche le contenu en français avec un petit message.
+
 `type` accepte `application`, `astuce` ou `tutoriel`. Pour une image, dépose-la dans `public/images/` puis écris `cover: /images/nom-du-fichier.png`.
 
 ## Modifier le texte du site
 
-Tout le texte de la page d'accueil (titre, chiffres, réalisations, compétences, parcours) est dans `src/content.ts`.
+Tout le texte du site est dans `src/content.ts`, en deux blocs : `fr` (français) et `en` (anglais). Quand tu modifies une phrase dans l'un, pense à la modifier dans l'autre.
+Le visiteur change de langue avec le bouton FR | EN ; un lien direct vers la version anglaise : `https://elhadj-diallo.pages.dev/?lang=en`.
+
+Les informations communes (e-mail, LinkedIn, photo, CV) sont dans `links`, en haut du fichier. `cvUrlEn` permet d'ajouter un CV en anglais.
 C'est aussi là que tu renseignes :
 
 - `linkedin` : l'adresse de ton profil LinkedIn ;

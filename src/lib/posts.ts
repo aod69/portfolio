@@ -1,5 +1,9 @@
-// Lit automatiquement tous les fichiers Markdown du dossier src/posts.
-// Pour ajouter un contenu : crée un nouveau fichier .md dans ce dossier (voir _modele.md).
+// Lit automatiquement les fichiers Markdown :
+// - src/posts/*.md      → version française (obligatoire)
+// - src/posts/en/*.md   → traduction anglaise (facultative, même nom de fichier)
+// Pour ajouter un contenu : voir src/posts/_modele.md.
+
+import type { Content, Lang } from '../content'
 
 export type PostType = 'application' | 'astuce' | 'tutoriel'
 
@@ -14,12 +18,7 @@ export interface Post {
   demo: string
   draft: boolean
   content: string
-}
-
-export const TYPE_LABELS: Record<PostType, string> = {
-  application: 'Application',
-  astuce: 'Astuce',
-  tutoriel: 'Tutoriel',
+  translated: boolean // false si la version anglaise manque et que le français est affiché
 }
 
 export const TYPE_STYLES: Record<PostType, string> = {
@@ -28,9 +27,10 @@ export const TYPE_STYLES: Record<PostType, string> = {
   tutoriel: 'bg-orange-500/15 text-orange-800 dark:text-orange-200',
 }
 
-const files = import.meta.glob('../posts/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const frFiles = import.meta.glob('../posts/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const enFiles = import.meta.glob('../posts/en/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
-function parse(path: string, raw: string): Post | null {
+function parse(path: string, raw: string): Omit<Post, 'translated'> | null {
   const fileName = path.split('/').pop()!.replace(/\.md$/, '')
   if (fileName.startsWith('_')) return null // les fichiers commençant par _ sont ignorés (modèles)
 
@@ -66,30 +66,38 @@ function parse(path: string, raw: string): Post | null {
   }
 }
 
-export const posts: Post[] = Object.entries(files)
-  .map(([path, raw]) => parse(path, raw))
-  .filter((p): p is Post => p !== null && !p.draft)
-  .sort((a, b) => b.date.localeCompare(a.date))
-
-const PLURAL: Record<PostType, string> = { application: 'Applications', astuce: 'Astuces', tutoriel: 'Tutoriels' }
-
-/** Filtres par type : « Tout » puis chaque type présent. */
-export function typeOptions(list: Post[]) {
-  const types = (['application', 'astuce', 'tutoriel'] as PostType[]).filter((t) => list.some((p) => p.type === t))
-  return [
-    { value: 'tout', label: 'Tout', count: list.length },
-    ...types.map((t) => ({ value: t, label: PLURAL[t], count: list.filter((p) => p.type === t).length })),
-  ]
+function load(files: Record<string, string>) {
+  const map = new Map<string, Omit<Post, 'translated'>>()
+  for (const [path, raw] of Object.entries(files)) {
+    const p = parse(path, raw)
+    if (p) map.set(p.slug, p)
+  }
+  return map
 }
 
-/** Filtres par technologie (le champ tag des fichiers). */
-export function tagOptions(list: Post[]) {
-  const tags = [...new Set(list.map((p) => p.tag).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'))
-  return [{ value: 'toutes', label: 'Toutes' }, ...tags.map((t) => ({ value: t, label: t }))]
+const frPosts = load(frFiles)
+const enPosts = load(enFiles)
+
+const byLang: Record<Lang, Post[]> = {
+  fr: [...frPosts.values()].map((p) => ({ ...p, translated: true })),
+  en: [...frPosts.values()].map((p) => {
+    const t = enPosts.get(p.slug)
+    // Le type, la date, le tag et l'état publié restent ceux du fichier français.
+    return t
+      ? { ...p, title: t.title, excerpt: t.excerpt, content: t.content, cover: t.cover || p.cover, demo: t.demo || p.demo, translated: true }
+      : { ...p, translated: false }
+  }),
+}
+for (const l of ['fr', 'en'] as Lang[]) {
+  byLang[l] = byLang[l].filter((p) => !p.draft).sort((a, b) => b.date.localeCompare(a.date))
 }
 
-export function getPost(slug: string): Post | undefined {
-  return posts.find((p) => p.slug === slug)
+export function getPosts(lang: Lang): Post[] {
+  return byLang[lang]
+}
+
+export function getPost(lang: Lang, slug: string): Post | undefined {
+  return byLang[lang].find((p) => p.slug === slug)
 }
 
 export function readingTime(post: Post): number {
@@ -97,17 +105,32 @@ export function readingTime(post: Post): number {
   return Math.max(1, Math.round(words / 200))
 }
 
-export function relatedPosts(post: Post, limit = 3): Post[] {
+export function relatedPosts(lang: Lang, post: Post, limit = 3): Post[] {
   const score = (p: Post) => (p.tag && p.tag === post.tag ? 2 : 0) + (p.type === post.type ? 1 : 0)
-  return posts
+  return byLang[lang]
     .filter((p) => p.slug !== post.slug)
     .sort((a, b) => score(b) - score(a))
     .slice(0, limit)
 }
 
-export function formatDate(iso: string): string {
+/** Filtres par type : « Tout » puis chaque type présent. */
+export function typeOptions(list: Post[], c: Content) {
+  const types = (['application', 'astuce', 'tutoriel'] as PostType[]).filter((t) => list.some((p) => p.type === t))
+  return [
+    { value: 'tout', label: c.ui.all, count: list.length },
+    ...types.map((t) => ({ value: t, label: c.ui.typesPlural[t], count: list.filter((p) => p.type === t).length })),
+  ]
+}
+
+/** Filtres par technologie (le champ tag des fichiers). */
+export function tagOptions(list: Post[], c: Content) {
+  const tags = [...new Set(list.map((p) => p.tag).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+  return [{ value: 'toutes', label: c.ui.allTech }, ...tags.map((t) => ({ value: t, label: t }))]
+}
+
+export function formatDate(iso: string, lang: Lang): string {
   if (!iso) return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  return d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
