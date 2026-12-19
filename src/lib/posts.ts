@@ -23,9 +23,9 @@ export const TYPE_LABELS: Record<PostType, string> = {
 }
 
 export const TYPE_STYLES: Record<PostType, string> = {
-  application: 'bg-blue-50 text-blue-900',
-  astuce: 'bg-teal-50 text-teal-800',
-  tutoriel: 'bg-orange-50 text-orange-800',
+  application: 'bg-accent-soft text-accent-ink',
+  astuce: 'bg-teal-500/15 text-teal-800 dark:text-teal-200',
+  tutoriel: 'bg-orange-500/15 text-orange-800 dark:text-orange-200',
 }
 
 const files = import.meta.glob('../posts/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -70,6 +70,23 @@ export const posts: Post[] = Object.entries(files)
   .map(([path, raw]) => parse(path, raw))
   .filter((p): p is Post => p !== null && !p.draft)
   .sort((a, b) => b.date.localeCompare(a.date))
+
+const PLURAL: Record<PostType, string> = { application: 'Applications', astuce: 'Astuces', tutoriel: 'Tutoriels' }
+
+/** Filtres par type : « Tout » puis chaque type présent. */
+export function typeOptions(list: Post[]) {
+  const types = (['application', 'astuce', 'tutoriel'] as PostType[]).filter((t) => list.some((p) => p.type === t))
+  return [
+    { value: 'tout', label: 'Tout', count: list.length },
+    ...types.map((t) => ({ value: t, label: PLURAL[t], count: list.filter((p) => p.type === t).length })),
+  ]
+}
+
+/** Filtres par technologie (le champ tag des fichiers). */
+export function tagOptions(list: Post[]) {
+  const tags = [...new Set(list.map((p) => p.tag).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'))
+  return [{ value: 'toutes', label: 'Toutes' }, ...tags.map((t) => ({ value: t, label: t }))]
+}
 
 export function getPost(slug: string): Post | undefined {
   return posts.find((p) => p.slug === slug)

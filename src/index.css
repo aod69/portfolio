@@ -1,18 +1,79 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@theme {
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", sans-serif;
-  --color-accent: #1d4ed8;
-  --color-accent-dark: #1e3a8a;
-  --color-ink: #0f172a;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Jetons de couleur : thème clair par défaut, thème sombre sous .dark */
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f7;
+  --line: #e1e5ee;
+  --ink: #0c111d;
+  --muted: #475066;
+  --subtle: #5d667a;
+  --accent: #3b4fd8;
+  --accent-hover: #2c3db3;
+  --accent-soft: #eceffe;
+  --accent-ink: #2a379a;
+  --band: #0c111d;
+  --band-ink: #e7eaf3;
+  --band-muted: #aab2c5;
+  --on-accent: #ffffff;
 }
 
-html { scroll-behavior: smooth; }
-body { background: #f8fafc; color: var(--color-ink); font-family: var(--font-sans); }
+.dark {
+  --bg: #090c13;
+  --surface: #10141f;
+  --surface-2: #161b29;
+  --line: #222a3b;
+  --ink: #e9ecf4;
+  --muted: #a6aec0;
+  --subtle: #8c95a9;
+  --accent: #7d8ffd;
+  --accent-hover: #9cabff;
+  --accent-soft: #1a2045;
+  --accent-ink: #c3ccff;
+  --band: #0d1220;
+  --band-ink: #e9ecf4;
+  --band-muted: #a6aec0;
+  --on-accent: #0a0d16;
+}
+
+@theme inline {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-band: var(--band);
+  --color-band-ink: var(--band-ink);
+  --color-band-muted: var(--band-muted);
+  --color-on-accent: var(--on-accent);
+}
+
+html { scroll-behavior: smooth; color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); transition: background-color .2s ease; }
 h1, h2, h3 { font-family: var(--font-display); }
+
+/* Fond quadrillé discret, utilisé dans l'en-tête de page et les couvertures */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  body { transition: none; }
 }

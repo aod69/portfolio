@@ -9,6 +9,15 @@
     <meta property="og:description" content="Je transforme les processus métiers en applications qui font gagner du temps." />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Applique le thème avant l'affichage (sombre par défaut, choix mémorisé).
+      try {
+        var t = localStorage.getItem('theme')
+        if (t !== 'light') document.documentElement.classList.add('dark')
+      } catch (e) {
+        document.documentElement.classList.add('dark')
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
