@@ -3,7 +3,7 @@ title: Mouvements de plans — consultation et modification de plans techniques
 type: application
 tag: Power Automate
 excerpt: Des formulaires Excel reçus par e-mail transformés automatiquement en demandes suivies, avec approbation, relances et archivage.
-date: 2026-12-21
+date: 2026-12-20
 draft: false
 ---
 

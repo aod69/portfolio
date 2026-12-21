@@ -3,7 +3,7 @@ title: Gestion des badges — demandes d'accès des intervenants extérieurs
 type: application
 tag: Power Apps
 excerpt: Une application qui remplace 3 à 5 e-mails manuels par demande : saisie unique, circuit d'approbation, convocation aux formations et accès spécifiques.
-date: 2026-12-21
+date: 2026-12-20
 draft: false
 ---
 

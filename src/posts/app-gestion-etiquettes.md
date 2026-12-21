@@ -3,7 +3,7 @@ title: Gestion des étiquettes — signalétique générée en PDF
 type: application
 tag: Power Apps
 excerpt: Une application qui crée, prévisualise et imprime les étiquettes des bureaux, locaux et salles de réunion, avec fusion de plusieurs PDF en un seul.
-date: 2026-12-21
+date: 2026-12-20
 draft: false
 ---
 
