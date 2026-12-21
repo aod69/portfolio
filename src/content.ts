@@ -8,7 +8,7 @@ export type Lang = 'fr' | 'en'
 export const links = {
   name: 'Elhadj Diallo',
   email: 'elhadj.saidou69@gmail.com',
-  linkedin: '', // ex. 'https://www.linkedin.com/in/ton-profil'
+  linkedin: 'https://www.linkedin.com/in/elhadj-saidou-diallo-016b70224/',
   cvUrl: '', // CV français, ex. '/cv-elhadj-diallo.pdf' (dépose le fichier dans public/)
   cvUrlEn: '', // CV anglais (facultatif), ex. '/cv-elhadj-diallo-en.pdf' ; à défaut, le CV français est proposé
   photoUrl: '', // ex. '/photo.jpg' (dépose la photo dans public/)

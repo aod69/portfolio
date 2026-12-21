@@ -18,6 +18,7 @@ const person = {
   '@type': 'Person',
   '@id': `${SITE}/#person`,
   name: links.name,
+  alternateName: 'Elhadj Saidou Diallo',
   url: SITE,
   image: IMAGE,
   jobTitle: 'Consultant Power Platform',
