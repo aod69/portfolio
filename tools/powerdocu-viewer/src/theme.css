@@ -1,0 +1,184 @@
+/* PowerDocu Viewer — thème unifié appliqué à toutes les pages PowerDocu.
+   Se charge après style.css : il remplace l'apparence sans toucher au contenu. */
+:root {
+  --pdv-bg: #f6f7fb;
+  --pdv-surface: #ffffff;
+  --pdv-surface-2: #eef1f7;
+  --pdv-line: #e1e5ee;
+  --pdv-ink: #0c111d;
+  --pdv-muted: #475066;
+  --pdv-subtle: #5d667a;
+  --pdv-accent: #3b4fd8;
+  --pdv-accent-soft: #eceffe;
+  --pdv-accent-ink: #2a379a;
+  --pdv-ok-bg: #dcfce7; --pdv-ok-ink: #14532d;
+  --pdv-warn-bg: #fee2e2; --pdv-warn-ink: #7f1d1d;
+  --pdv-code-bg: #f1f3f8;
+  --pdv-font: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --pdv-display: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --pdv-mono: "Cascadia Code", "JetBrains Mono", Consolas, "SF Mono", monospace;
+  --pdv-radius: 12px;
+  /* Variables d'origine de PowerDocu, alignées sur le thème */
+  --color-primary: var(--pdv-accent);
+  --color-primary-dark: var(--pdv-ink);
+  --color-bg: var(--pdv-bg);
+  --color-bg-alt: var(--pdv-surface-2);
+  --color-sidebar: var(--pdv-surface);
+  --color-sidebar-text: var(--pdv-muted);
+  --color-sidebar-hover: var(--pdv-surface-2);
+  --color-text: var(--pdv-ink);
+  --color-text-light: var(--pdv-subtle);
+  --color-border: var(--pdv-line);
+  --color-success: var(--pdv-ok-bg);
+  --color-danger: var(--pdv-warn-bg);
+  --radius: var(--pdv-radius);
+  --shadow: none;
+  --font-family: var(--pdv-font);
+  --font-mono: var(--pdv-mono);
+  color-scheme: light;
+}
+html.pdv-dark {
+  --pdv-bg: #0b0e16;
+  --pdv-surface: #121725;
+  --pdv-surface-2: #181e2e;
+  --pdv-line: #252d40;
+  --pdv-ink: #e9ecf4;
+  --pdv-muted: #a6aec0;
+  --pdv-subtle: #8c95a9;
+  --pdv-accent: #8b9bff;
+  --pdv-accent-soft: #1b2147;
+  --pdv-accent-ink: #c6cfff;
+  --pdv-ok-bg: #12351f; --pdv-ok-ink: #bbf7d0;
+  --pdv-warn-bg: #3d1517; --pdv-warn-ink: #fecaca;
+  --pdv-code-bg: #1b2233;
+  color-scheme: dark;
+}
+
+html body {
+  font-family: var(--pdv-font);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--pdv-ink);
+  background: var(--pdv-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- Mise en page (consultation directe, hors viewer) ---------- */
+html .page-wrapper { display: flex; min-height: 100vh; background: var(--pdv-bg); }
+html .sidebar {
+  width: 280px; min-width: 280px; background: var(--pdv-surface); color: var(--pdv-muted);
+  border-right: 1px solid var(--pdv-line); padding: 1.25rem 0.5rem;
+}
+html .sidebar .nav-title {
+  color: var(--pdv-ink); font-family: var(--pdv-display); font-weight: 700; font-size: 1rem;
+  padding: 0 0.75rem 0.9rem; border-bottom: 1px solid var(--pdv-line); margin-bottom: 0.5rem;
+}
+html .nav-list li a, html .nav-parent-row a {
+  color: var(--pdv-muted); border-left: 0; border-radius: 8px; padding: 0.45rem 0.75rem; font-size: 0.9rem;
+}
+html .nav-list li a:hover, html .nav-list li a.active, html .nav-parent-row a:hover {
+  background: var(--pdv-surface-2); color: var(--pdv-ink); border-left-color: transparent;
+}
+html .nav-toggle { color: var(--pdv-subtle); }
+html .content { padding: 2.25rem 3rem 4rem; max-width: 1180px; min-width: 0; }
+
+/* Dans le viewer : la navigation PowerDocu est remplacée par celle du viewer */
+html.embed .sidebar, html.embed nav.sidebar, html.embed .nav-title { display: none !important; }
+html.embed .page-wrapper { display: block !important; min-height: 0; }
+html.embed .content { margin: 0 auto !important; max-width: 1180px !important; padding: 1.75rem 2.25rem 4rem !important; }
+
+/* ---------- Typographie ---------- */
+html h1, html h2, html h3, html h4, html h5 { font-family: var(--pdv-display); color: var(--pdv-ink); letter-spacing: -0.01em; scroll-margin-top: 16px; }
+html h1 {
+  font-size: 1.85rem; font-weight: 700; line-height: 1.2; margin: 0 0 1.25rem; padding: 0 0 0.9rem;
+  border-bottom: 1px solid var(--pdv-line); color: var(--pdv-ink);
+}
+html h2 {
+  font-size: 1.35rem; font-weight: 650; margin: 2.25rem 0 0.9rem; padding: 0 0 0.5rem 0.85rem;
+  border-bottom: 0; border-left: 3px solid var(--pdv-accent); line-height: 1.3;
+}
+html h3 { font-size: 1.12rem; font-weight: 650; margin: 1.75rem 0 0.6rem; }
+html h4 { font-size: 1rem; font-weight: 650; margin: 1.35rem 0 0.5rem; color: var(--pdv-muted); }
+html p { margin: 0 0 0.85rem; color: var(--pdv-ink); }
+html a { color: var(--pdv-accent); text-decoration: none; text-underline-offset: 3px; }
+html a:hover { text-decoration: underline; }
+html strong, html b { font-weight: 650; }
+html ul, html ol { padding-left: 1.4rem; margin: 0 0 0.9rem; }
+html li { margin-bottom: 0.3rem; }
+html li::marker { color: var(--pdv-subtle); }
+html hr { border: 0; border-top: 1px solid var(--pdv-line); margin: 1.5rem 0; }
+
+/* ---------- Tableaux ---------- */
+html .pdv-table-wrap { width: 100%; overflow-x: auto; margin: 0.75rem 0 1.4rem; border: 1px solid var(--pdv-line); border-radius: var(--pdv-radius); background: var(--pdv-surface); }
+html table {
+  width: 100%; border-collapse: separate; border-spacing: 0; margin: 0.75rem 0 1.4rem;
+  background: var(--pdv-surface); border: 1px solid var(--pdv-line); border-radius: var(--pdv-radius);
+  overflow: hidden; box-shadow: none; font-size: 0.9rem;
+}
+html .pdv-table-wrap > table { margin: 0; border: 0; border-radius: 0; }
+html thead { background: var(--pdv-surface-2); color: var(--pdv-ink); }
+html th {
+  padding: 0.65rem 0.9rem; text-align: left; font-weight: 650; font-size: 0.78rem; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--pdv-muted); border-bottom: 1px solid var(--pdv-line); white-space: nowrap;
+}
+html td { padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--pdv-line); vertical-align: top; color: var(--pdv-ink); overflow-wrap: anywhere; }
+html tbody tr:last-child > td { border-bottom: 0; }
+html tbody tr:nth-child(even) { background: transparent; }
+html tbody tr:hover { background: var(--pdv-surface-2); }
+html td:first-child { color: var(--pdv-muted); font-weight: 550; }
+html tr:target > td { background: var(--pdv-accent-soft); }
+
+/* Tableaux d'expressions imbriqués (propriétés, conditions, actions) */
+html table.expression-table { border-radius: 8px; margin: 0.2rem 0; font-size: 0.85rem; background: var(--pdv-bg); }
+html table.expression-table td { padding: 0.35rem 0.6rem; }
+html table.expression-table td:first-child { font-weight: 600; }
+html table.expression-table thead { background: var(--pdv-surface-2); }
+
+/* ---------- Code ---------- */
+html code {
+  font-family: var(--pdv-mono); font-size: 0.84em; background: var(--pdv-code-bg); color: var(--pdv-ink);
+  padding: 0.12em 0.4em; border-radius: 6px; border: 1px solid var(--pdv-line); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+html pre { background: var(--pdv-code-bg); border: 1px solid var(--pdv-line); border-radius: var(--pdv-radius); padding: 0.9rem 1rem; overflow-x: auto; margin: 0.6rem 0 1.2rem; }
+html pre code { border: 0; padding: 0; background: transparent; white-space: pre; }
+
+/* ---------- Images et diagrammes ---------- */
+html img { max-width: 100%; height: auto; border-radius: 8px; }
+html img.icon-inline { width: 18px; height: 18px; vertical-align: -3px; border-radius: 4px; margin-right: 0.3rem; }
+html .content img:not(.icon-inline):not([width="16"]):not([width="32"]) {
+  background: #fff; border: 1px solid var(--pdv-line); border-radius: var(--pdv-radius); padding: 0.5rem; cursor: zoom-in;
+}
+html td img:not(.icon-inline) { max-height: 64px; padding: 0.15rem !important; cursor: zoom-in; }
+html .form-svg-mockup, html .workflow-diagram { background: #fff; border-radius: var(--pdv-radius); border: 1px solid var(--pdv-line); padding: 0.5rem; overflow: auto; }
+
+/* ---------- Valeurs mises en évidence ---------- */
+html .changed-value { background: var(--pdv-ok-bg); color: var(--pdv-ok-ink); padding: 0.1rem 0.45rem; border-radius: 6px; }
+html .default-value { background: var(--pdv-warn-bg); color: var(--pdv-warn-ink); padding: 0.1rem 0.45rem; border-radius: 6px; }
+html .color-swatch { border-color: var(--pdv-line); border-radius: 5px; }
+
+/* ---------- Visionneuse d'images (zoom) ---------- */
+.pdv-lightbox {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(8, 11, 19, 0.82); display: flex; flex-direction: column;
+  backdrop-filter: blur(2px);
+}
+.pdv-lightbox-bar { display: flex; gap: 0.4rem; justify-content: flex-end; padding: 0.75rem; }
+.pdv-lightbox-bar button {
+  font: 600 0.85rem var(--pdv-font); color: #fff; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px; min-width: 40px; height: 40px; padding: 0 0.8rem; cursor: pointer;
+}
+.pdv-lightbox-bar button:hover { background: rgba(255,255,255,0.22); }
+.pdv-lightbox-stage { flex: 1; overflow: hidden; cursor: grab; display: flex; align-items: center; justify-content: center; }
+.pdv-lightbox-stage img { max-width: none; max-height: none; background: #fff; border-radius: 10px; padding: 0.75rem; transform-origin: center center; user-select: none; -webkit-user-drag: none; cursor: inherit; }
+
+@media (max-width: 768px) {
+  html .page-wrapper { flex-direction: column; }
+  html .sidebar { width: 100%; min-width: 100%; height: auto; position: relative; }
+  html .content, html.embed .content { padding: 1.1rem 1rem 3rem !important; }
+  html h1 { font-size: 1.5rem; }
+}
+@media print {
+  html .sidebar { display: none; }
+  html .content { max-width: none; padding: 0; }
+  html table { break-inside: auto; }
+}

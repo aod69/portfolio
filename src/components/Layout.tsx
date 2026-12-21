@@ -78,6 +78,7 @@ export default function Layout() {
     { href: '/#expertise', label: c.ui.nav.expertise },
     { href: '/#realisations', label: c.ui.nav.realisations },
     { href: '/ressources', label: c.ui.nav.ressources },
+    { href: '/outils', label: c.ui.nav.outils },
     { href: '/#parcours', label: c.ui.nav.parcours },
     { href: '/#contact', label: c.ui.nav.contact },
   ]
@@ -165,6 +166,7 @@ export default function Layout() {
           <span>© {new Date().getFullYear()} {links.name} · {c.ui.footerPlace}</span>
           <div className="flex flex-wrap gap-5">
             <Link to="/ressources" className="text-muted hover:text-ink no-underline">{c.ui.nav.ressources}</Link>
+            <Link to="/outils" className="text-muted hover:text-ink no-underline">{c.ui.nav.outils}</Link>
             {links.linkedin && (
               <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-ink no-underline">LinkedIn</a>
             )}

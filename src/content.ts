@@ -29,7 +29,7 @@ const fr = {
     description: 'Consultant Power Platform & IA : Power Apps, Power Automate, Power BI, Dataverse. Réalisations, compétences et ressources Power Platform.',
   },
   ui: {
-    nav: { expertise: 'Expertise', realisations: 'Réalisations', ressources: 'Ressources', parcours: 'Parcours', contact: 'Contact' },
+    nav: { expertise: 'Expertise', realisations: 'Réalisations', ressources: 'Ressources', outils: 'Outils', parcours: 'Parcours', contact: 'Contact' },
     skip: 'Aller au contenu',
     home: 'accueil',
     themeLight: 'Passer au thème clair',
@@ -189,6 +189,14 @@ const fr = {
       urlLabel: '',
       imageUrl: '',
     },
+    {
+      title: 'PowerDocu Viewer',
+      text: "Outil gratuit qui transforme un export PowerDocu en documentation technique navigable : rendu uniforme, arborescence classée, sources de données par catégorie et recherche. Utilisable en ligne ou sur poste.",
+      tags: ['Power Platform', 'Python', 'JavaScript', 'ALM'],
+      url: '/outils',
+      urlLabel: "Voir l'outil",
+      imageUrl: '/outils/apercu-powerdocu.jpg',
+    },
   ],
   skills: [
     { title: 'Power Platform', text: 'Power Apps, Power Automate, Power BI, Dataverse, Power Pages, AI Builder, Plan designer, Office Scripts, SharePoint, intégrations Microsoft 365' },
@@ -224,7 +232,7 @@ const en: Content = {
     description: 'Power Platform & AI consultant: Power Apps, Power Automate, Power BI, Dataverse. Projects, skills and Power Platform resources.',
   },
   ui: {
-    nav: { expertise: 'Expertise', realisations: 'Work', ressources: 'Resources', parcours: 'Experience', contact: 'Contact' },
+    nav: { expertise: 'Expertise', realisations: 'Work', ressources: 'Resources', outils: 'Tools', parcours: 'Experience', contact: 'Contact' },
     skip: 'Skip to content',
     home: 'home',
     themeLight: 'Switch to light theme',
@@ -383,6 +391,14 @@ const en: Content = {
       url: '',
       urlLabel: '',
       imageUrl: '',
+    },
+    {
+      title: 'PowerDocu Viewer',
+      text: 'Free tool that turns a PowerDocu export into navigable technical documentation: consistent rendering, organised tree, data sources by category and search. Works online or on your computer.',
+      tags: ['Power Platform', 'Python', 'JavaScript', 'ALM'],
+      url: '/outils',
+      urlLabel: 'See the tool',
+      imageUrl: '/outils/apercu-powerdocu.jpg',
     },
   ],
   skills: [

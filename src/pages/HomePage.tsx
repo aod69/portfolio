@@ -189,7 +189,7 @@ export default function HomePage() {
                 <p className="text-base leading-relaxed text-muted">{p.text}</p>
                 <div className="flex flex-wrap gap-2">{p.tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
                 {p.url && (
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-auto pt-2 font-semibold text-accent hover:text-accent-hover no-underline">
+                  <a href={p.url} {...(p.url.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="mt-auto pt-2 font-semibold text-accent hover:text-accent-hover no-underline">
                     {p.urlLabel} →
                   </a>
                 )}

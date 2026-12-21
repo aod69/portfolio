@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerDocu Viewer — documentation Power Platform navigable</title>
+<meta name="robots" content="index, follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b4fd8'/%3E%3Cpath d='M18 18h18a10 10 0 0 1 0 20h-8v8h-10z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --line: #e1e5ee;
+  --ink: #0c111d; --muted: #475066; --subtle: #5d667a;
+  --accent: #3b4fd8; --accent-hover: #2c3db3; --accent-soft: #eceffe; --accent-ink: #2a379a; --on-accent: #ffffff;
+  --mark: #fff1a8;
+  --sidebar-w: 336px; --header-h: 56px;
+  --font: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  color-scheme: light;
+}
+html.pdv-dark {
+  --bg: #0b0e16; --surface: #121725; --surface-2: #181e2e; --line: #252d40;
+  --ink: #e9ecf4; --muted: #a6aec0; --subtle: #8c95a9;
+  --accent: #8b9bff; --accent-hover: #a9b5ff; --accent-soft: #1b2147; --accent-ink: #c6cfff; --on-accent: #0a0d16;
+  --mark: #4a3f00;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.5 var(--font); color: var(--ink); background: var(--bg); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+a { color: var(--accent); }
+.app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; grid-template-rows: var(--header-h) 1fr; grid-template-areas: "sidebar header" "sidebar content"; height: 100vh; }
+
+/* Barre latérale */
+.sidebar { grid-area: sidebar; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.brand { display: flex; align-items: center; gap: 10px; height: var(--header-h); padding: 0 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; cursor: pointer; }
+.brand-mark { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 13px var(--display); flex-shrink: 0; }
+.brand-name { font: 650 14px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: 11.5px; color: var(--subtle); }
+.search { padding: 12px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+.search-box { position: relative; }
+.search-box svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--subtle); pointer-events: none; }
+.search-input { width: 100%; height: 36px; padding: 0 32px 0 32px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 9px; outline: none; font: inherit; }
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--subtle); width: 28px; height: 28px; border-radius: 6px; cursor: pointer; display: none; }
+.search-box.has-text .search-clear { display: block; }
+.search-clear:hover { background: var(--surface-2); color: var(--ink); }
+.tree { flex: 1; overflow: auto; padding: 8px 8px 28px; scrollbar-width: thin; }
+.section-label { font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--subtle); padding: 14px 10px 6px; }
+.row { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px; border-radius: 7px; cursor: pointer; color: var(--muted); user-select: none; }
+.row:hover { background: var(--surface-2); color: var(--ink); }
+.row.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.twisty { width: 14px; flex-shrink: 0; color: var(--subtle); transition: transform .12s; display: grid; place-items: center; }
+.twisty.open { transform: rotate(90deg); }
+.twisty.leaf { visibility: hidden; }
+.dot { min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px; flex-shrink: 0; display: grid; place-items: center; font: 700 9px/1 var(--display); color: #fff; letter-spacing: .02em; }
+.label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.count { font-size: 11px; color: var(--subtle); background: var(--surface-2); border-radius: 999px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
+.row.active .count { background: var(--surface); }
+.children { display: none; margin-left: 15px; padding-left: 6px; border-left: 1px solid var(--line); }
+.children.open { display: block; }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+.hits { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 4px; }
+.hit { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: 7px; cursor: pointer; color: var(--ink); }
+.hit:hover { background: var(--surface-2); }
+.hit small { display: block; color: var(--subtle); font-size: 11.5px; }
+.empty { padding: 24px 12px; text-align: center; color: var(--subtle); font-size: 13px; }
+.sidebar-foot { padding: 10px 14px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--subtle); display: flex; justify-content: space-between; gap: 8px; }
+.sidebar-foot a { color: var(--subtle); }
+
+/* En-tête */
+.header { grid-area: header; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; padding: 0 12px; min-width: 0; }
+.icon-btn { height: 36px; min-width: 36px; padding: 0 9px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; display: inline-grid; place-items: center; }
+.icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+.icon-btn[disabled] { opacity: .35; cursor: default; background: none; }
+.crumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--subtle); overflow: hidden; white-space: nowrap; padding: 0 6px; }
+.crumbs span { overflow: hidden; text-overflow: ellipsis; }
+.crumbs .cur { color: var(--ink); font-weight: 600; }
+.crumbs .sep { color: var(--line); }
+.menu-btn { display: none; }
+
+/* Contenu */
+.content { grid-area: content; position: relative; min-height: 0; overflow: hidden; background: var(--bg); }
+.frame { width: 100%; height: 100%; border: 0; display: none; background: var(--bg); }
+.panel { position: absolute; inset: 0; overflow: auto; padding: 32px clamp(18px, 4vw, 48px) 60px; }
+.panel-inner { max-width: 1100px; margin: 0 auto; }
+.panel h1 { font: 700 28px/1.2 var(--display); margin: 0 0 6px; letter-spacing: -.01em; }
+.panel h2 { font: 650 17px/1.3 var(--display); margin: 30px 0 12px; }
+.panel .lead { color: var(--muted); font-size: 15px; margin: 0 0 22px; max-width: 720px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-align: left; cursor: pointer; color: var(--ink); display: flex; flex-direction: column; gap: 4px; }
+.card:hover { border-color: var(--accent); }
+.card b { font: 700 26px/1.1 var(--display); }
+.card span { color: var(--muted); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px 6px 7px; cursor: pointer; color: var(--ink); }
+.chip:hover { border-color: var(--accent); }
+.chip em { font-style: normal; color: var(--subtle); font-size: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn:hover { background: var(--accent-hover); }
+.btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.drop { margin-top: 8px; border: 2px dashed var(--line); border-radius: 18px; background: var(--surface); padding: 40px 24px; text-align: center; transition: border-color .15s, background .15s; }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop h2 { margin: 12px 0 6px; }
+.drop p { color: var(--muted); margin: 0 0 18px; }
+.drop svg { color: var(--accent); }
+.note { margin-top: 16px; display: flex; gap: 10px; align-items: flex-start; background: var(--accent-soft); color: var(--accent-ink); border-radius: 12px; padding: 12px 14px; font-size: 13px; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; color: var(--muted); }
+.steps li::before { content: counter(s, decimal-leading-zero); display: block; font: 700 13px var(--display); color: var(--accent); margin-bottom: 4px; }
+.steps li > b:first-child { color: var(--ink); display: block; margin-bottom: 2px; }
+.steps li strong { color: var(--ink); }
+.progress { margin-top: 18px; height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; display: none; }
+.progress div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.status { margin-top: 10px; color: var(--muted); font-size: 13px; min-height: 20px; }
+.error { color: #b42318; }
+html.pdv-dark .error { color: #fda29b; }
+.scrim { display: none; }
+
+@media (max-width: 860px) {
+  :root { --sidebar-w: 300px; }
+  .app { grid-template-columns: 1fr; grid-template-areas: "header" "content"; }
+  .sidebar { position: fixed; z-index: 50; top: 0; bottom: 0; left: 0; width: min(88vw, 340px); transform: translateX(-100%); transition: transform .2s; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .sidebar.open { transform: none; }
+  .scrim.show { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.35); }
+  .menu-btn { display: inline-grid; }
+  #open-btn, #expand-btn { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<script>
+  try { var t = localStorage.getItem('pdv-theme'); if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('pdv-dark'); } catch (e) {}
+</script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation de la documentation">
+    <div class="brand" id="brand" title="Accueil de la documentation">
+      <div class="brand-mark" id="brand-mark">PD</div>
+      <div style="min-width:0">
+        <div class="brand-name" id="brand-name">PowerDocu Viewer</div>
+        <div class="brand-sub">Documentation technique</div>
+      </div>
+    </div>
+    <div class="search">
+      <div class="search-box" id="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="search-input" id="search" type="text" placeholder="Rechercher (touche /)" autocomplete="off" spellcheck="false" aria-label="Rechercher dans la documentation">
+        <button class="search-clear" id="search-clear" type="button" aria-label="Effacer la recherche">✕</button>
+      </div>
+    </div>
+    <nav class="tree" id="tree"></nav>
+    <div class="sidebar-foot"><span id="foot-info">PowerDocu Viewer v2.0.0</span><a href="https://elhadj-diallo.pages.dev/outils/powerdocu/" target="_blank" rel="noopener">À propos</a></div>
+  </aside>
+  <header class="header">
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Ouvrir la navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="icon-btn" id="back-btn" type="button" aria-label="Page précédente" title="Précédent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="icon-btn" id="fwd-btn" type="button" aria-label="Page suivante" title="Suivant"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="crumbs" id="crumbs"></div>
+    <button class="icon-btn" id="expand-btn" type="button" title="Tout déplier / replier" aria-label="Tout déplier ou replier"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg></button>
+    <button class="icon-btn" id="open-btn" type="button" title="Ouvrir la page dans un nouvel onglet" aria-label="Ouvrir dans un nouvel onglet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+    <button class="icon-btn" id="theme-btn" type="button" title="Thème clair / sombre" aria-label="Changer de thème"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </header>
+  <main class="content" id="content">
+    <iframe class="frame" id="frame" title="Page de documentation"></iframe>
+    <div class="panel" id="panel"></div>
+  </main>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<script>
+var BOOT = null;
+var THEME_CSS = "/* PowerDocu Viewer — thème unifié appliqué à toutes les pages PowerDocu.\n   Se charge après style.css : il remplace l'apparence sans toucher au contenu. */\n:root {\n  --pdv-bg: #f6f7fb;\n  --pdv-surface: #ffffff;\n  --pdv-surface-2: #eef1f7;\n  --pdv-line: #e1e5ee;\n  --pdv-ink: #0c111d;\n  --pdv-muted: #475066;\n  --pdv-subtle: #5d667a;\n  --pdv-accent: #3b4fd8;\n  --pdv-accent-soft: #eceffe;\n  --pdv-accent-ink: #2a379a;\n  --pdv-ok-bg: #dcfce7; --pdv-ok-ink: #14532d;\n  --pdv-warn-bg: #fee2e2; --pdv-warn-ink: #7f1d1d;\n  --pdv-code-bg: #f1f3f8;\n  --pdv-font: \"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif;\n  --pdv-display: \"Segoe UI Variable Display\", \"Segoe UI\", Inter, system-ui, sans-serif;\n  --pdv-mono: \"Cascadia Code\", \"JetBrains Mono\", Consolas, \"SF Mono\", monospace;\n  --pdv-radius: 12px;\n  /* Variables d'origine de PowerDocu, alignées sur le thème */\n  --color-primary: var(--pdv-accent);\n  --color-primary-dark: var(--pdv-ink);\n  --color-bg: var(--pdv-bg);\n  --color-bg-alt: var(--pdv-surface-2);\n  --color-sidebar: var(--pdv-surface);\n  --color-sidebar-text: var(--pdv-muted);\n  --color-sidebar-hover: var(--pdv-surface-2);\n  --color-text: var(--pdv-ink);\n  --color-text-light: var(--pdv-subtle);\n  --color-border: var(--pdv-line);\n  --color-success: var(--pdv-ok-bg);\n  --color-danger: var(--pdv-warn-bg);\n  --radius: var(--pdv-radius);\n  --shadow: none;\n  --font-family: var(--pdv-font);\n  --font-mono: var(--pdv-mono);\n  color-scheme: light;\n}\nhtml.pdv-dark {\n  --pdv-bg: #0b0e16;\n  --pdv-surface: #121725;\n  --pdv-surface-2: #181e2e;\n  --pdv-line: #252d40;\n  --pdv-ink: #e9ecf4;\n  --pdv-muted: #a6aec0;\n  --pdv-subtle: #8c95a9;\n  --pdv-accent: #8b9bff;\n  --pdv-accent-soft: #1b2147;\n  --pdv-accent-ink: #c6cfff;\n  --pdv-ok-bg: #12351f; --pdv-ok-ink: #bbf7d0;\n  --pdv-warn-bg: #3d1517; --pdv-warn-ink: #fecaca;\n  --pdv-code-bg: #1b2233;\n  color-scheme: dark;\n}\n\nhtml body {\n  font-family: var(--pdv-font);\n  font-size: 15px;\n  line-height: 1.6;\n  color: var(--pdv-ink);\n  background: var(--pdv-bg);\n  -webkit-font-smoothing: antialiased;\n  text-rendering: optimizeLegibility;\n}\n\n/* ---------- Mise en page (consultation directe, hors viewer) ---------- */\nhtml .page-wrapper { display: flex; min-height: 100vh; background: var(--pdv-bg); }\nhtml .sidebar {\n  width: 280px; min-width: 280px; background: var(--pdv-surface); color: var(--pdv-muted);\n  border-right: 1px solid var(--pdv-line); padding: 1.25rem 0.5rem;\n}\nhtml .sidebar .nav-title {\n  color: var(--pdv-ink); font-family: var(--pdv-display); font-weight: 700; font-size: 1rem;\n  padding: 0 0.75rem 0.9rem; border-bottom: 1px solid var(--pdv-line); margin-bottom: 0.5rem;\n}\nhtml .nav-list li a, html .nav-parent-row a {\n  color: var(--pdv-muted); border-left: 0; border-radius: 8px; padding: 0.45rem 0.75rem; font-size: 0.9rem;\n}\nhtml .nav-list li a:hover, html .nav-list li a.active, html .nav-parent-row a:hover {\n  background: var(--pdv-surface-2); color: var(--pdv-ink); border-left-color: transparent;\n}\nhtml .nav-toggle { color: var(--pdv-subtle); }\nhtml .content { padding: 2.25rem 3rem 4rem; max-width: 1180px; min-width: 0; }\n\n/* Dans le viewer : la navigation PowerDocu est remplacée par celle du viewer */\nhtml.embed .sidebar, html.embed nav.sidebar, html.embed .nav-title { display: none !important; }\nhtml.embed .page-wrapper { display: block !important; min-height: 0; }\nhtml.embed .content { margin: 0 auto !important; max-width: 1180px !important; padding: 1.75rem 2.25rem 4rem !important; }\n\n/* ---------- Typographie ---------- */\nhtml h1, html h2, html h3, html h4, html h5 { font-family: var(--pdv-display); color: var(--pdv-ink); letter-spacing: -0.01em; scroll-margin-top: 16px; }\nhtml h1 {\n  font-size: 1.85rem; font-weight: 700; line-height: 1.2; margin: 0 0 1.25rem; padding: 0 0 0.9rem;\n  border-bottom: 1px solid var(--pdv-line); color: var(--pdv-ink);\n}\nhtml h2 {\n  font-size: 1.35rem; font-weight: 650; margin: 2.25rem 0 0.9rem; padding: 0 0 0.5rem 0.85rem;\n  border-bottom: 0; border-left: 3px solid var(--pdv-accent); line-height: 1.3;\n}\nhtml h3 { font-size: 1.12rem; font-weight: 650; margin: 1.75rem 0 0.6rem; }\nhtml h4 { font-size: 1rem; font-weight: 650; margin: 1.35rem 0 0.5rem; color: var(--pdv-muted); }\nhtml p { margin: 0 0 0.85rem; color: var(--pdv-ink); }\nhtml a { color: var(--pdv-accent); text-decoration: none; text-underline-offset: 3px; }\nhtml a:hover { text-decoration: underline; }\nhtml strong, html b { font-weight: 650; }\nhtml ul, html ol { padding-left: 1.4rem; margin: 0 0 0.9rem; }\nhtml li { margin-bottom: 0.3rem; }\nhtml li::marker { color: var(--pdv-subtle); }\nhtml hr { border: 0; border-top: 1px solid var(--pdv-line); margin: 1.5rem 0; }\n\n/* ---------- Tableaux ---------- */\nhtml .pdv-table-wrap { width: 100%; overflow-x: auto; margin: 0.75rem 0 1.4rem; border: 1px solid var(--pdv-line); border-radius: var(--pdv-radius); background: var(--pdv-surface); }\nhtml table {\n  width: 100%; border-collapse: separate; border-spacing: 0; margin: 0.75rem 0 1.4rem;\n  background: var(--pdv-surface); border: 1px solid var(--pdv-line); border-radius: var(--pdv-radius);\n  overflow: hidden; box-shadow: none; font-size: 0.9rem;\n}\nhtml .pdv-table-wrap > table { margin: 0; border: 0; border-radius: 0; }\nhtml thead { background: var(--pdv-surface-2); color: var(--pdv-ink); }\nhtml th {\n  padding: 0.65rem 0.9rem; text-align: left; font-weight: 650; font-size: 0.78rem; text-transform: uppercase;\n  letter-spacing: 0.06em; color: var(--pdv-muted); border-bottom: 1px solid var(--pdv-line); white-space: nowrap;\n}\nhtml td { padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--pdv-line); vertical-align: top; color: var(--pdv-ink); overflow-wrap: anywhere; }\nhtml tbody tr:last-child > td { border-bottom: 0; }\nhtml tbody tr:nth-child(even) { background: transparent; }\nhtml tbody tr:hover { background: var(--pdv-surface-2); }\nhtml td:first-child { color: var(--pdv-muted); font-weight: 550; }\nhtml tr:target > td { background: var(--pdv-accent-soft); }\n\n/* Tableaux d'expressions imbriqués (propriétés, conditions, actions) */\nhtml table.expression-table { border-radius: 8px; margin: 0.2rem 0; font-size: 0.85rem; background: var(--pdv-bg); }\nhtml table.expression-table td { padding: 0.35rem 0.6rem; }\nhtml table.expression-table td:first-child { font-weight: 600; }\nhtml table.expression-table thead { background: var(--pdv-surface-2); }\n\n/* ---------- Code ---------- */\nhtml code {\n  font-family: var(--pdv-mono); font-size: 0.84em; background: var(--pdv-code-bg); color: var(--pdv-ink);\n  padding: 0.12em 0.4em; border-radius: 6px; border: 1px solid var(--pdv-line); white-space: pre-wrap; overflow-wrap: anywhere;\n}\nhtml pre { background: var(--pdv-code-bg); border: 1px solid var(--pdv-line); border-radius: var(--pdv-radius); padding: 0.9rem 1rem; overflow-x: auto; margin: 0.6rem 0 1.2rem; }\nhtml pre code { border: 0; padding: 0; background: transparent; white-space: pre; }\n\n/* ---------- Images et diagrammes ---------- */\nhtml img { max-width: 100%; height: auto; border-radius: 8px; }\nhtml img.icon-inline { width: 18px; height: 18px; vertical-align: -3px; border-radius: 4px; margin-right: 0.3rem; }\nhtml .content img:not(.icon-inline):not([width=\"16\"]):not([width=\"32\"]) {\n  background: #fff; border: 1px solid var(--pdv-line); border-radius: var(--pdv-radius); padding: 0.5rem; cursor: zoom-in;\n}\nhtml td img:not(.icon-inline) { max-height: 64px; padding: 0.15rem !important; cursor: zoom-in; }\nhtml .form-svg-mockup, html .workflow-diagram { background: #fff; border-radius: var(--pdv-radius); border: 1px solid var(--pdv-line); padding: 0.5rem; overflow: auto; }\n\n/* ---------- Valeurs mises en évidence ---------- */\nhtml .changed-value { background: var(--pdv-ok-bg); color: var(--pdv-ok-ink); padding: 0.1rem 0.45rem; border-radius: 6px; }\nhtml .default-value { background: var(--pdv-warn-bg); color: var(--pdv-warn-ink); padding: 0.1rem 0.45rem; border-radius: 6px; }\nhtml .color-swatch { border-color: var(--pdv-line); border-radius: 5px; }\n\n/* ---------- Visionneuse d'images (zoom) ---------- */\n.pdv-lightbox {\n  position: fixed; inset: 0; z-index: 9999; background: rgba(8, 11, 19, 0.82); display: flex; flex-direction: column;\n  backdrop-filter: blur(2px);\n}\n.pdv-lightbox-bar { display: flex; gap: 0.4rem; justify-content: flex-end; padding: 0.75rem; }\n.pdv-lightbox-bar button {\n  font: 600 0.85rem var(--pdv-font); color: #fff; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);\n  border-radius: 8px; min-width: 40px; height: 40px; padding: 0 0.8rem; cursor: pointer;\n}\n.pdv-lightbox-bar button:hover { background: rgba(255,255,255,0.22); }\n.pdv-lightbox-stage { flex: 1; overflow: hidden; cursor: grab; display: flex; align-items: center; justify-content: center; }\n.pdv-lightbox-stage img { max-width: none; max-height: none; background: #fff; border-radius: 10px; padding: 0.75rem; transform-origin: center center; user-select: none; -webkit-user-drag: none; cursor: inherit; }\n\n@media (max-width: 768px) {\n  html .page-wrapper { flex-direction: column; }\n  html .sidebar { width: 100%; min-width: 100%; height: auto; position: relative; }\n  html .content, html.embed .content { padding: 1.1rem 1rem 3rem !important; }\n  html h1 { font-size: 1.5rem; }\n}\n@media print {\n  html .sidebar { display: none; }\n  html .content { max-width: none; padding: 0; }\n  html table { break-inside: auto; }\n}\n";
+var PAGE_JS = "/* PowerDocu Viewer — script ajouté à chaque page PowerDocu. */\n(function () {\n  var root = document.documentElement;\n  var framed = false;\n  try { framed = window.self !== window.top; } catch (e) { framed = true; }\n  if (framed || location.search.indexOf('embed=1') !== -1) root.classList.add('embed');\n\n  // Thème : paramètre d'URL, sinon choix mémorisé, sinon préférence système.\n  function applyTheme(dark) { root.classList.toggle('pdv-dark', !!dark); }\n  var m = /[?&]theme=(dark|light)/.exec(location.search);\n  var saved = null;\n  try { saved = localStorage.getItem('pdv-theme'); } catch (e) {}\n  if (m) applyTheme(m[1] === 'dark');\n  else if (saved) applyTheme(saved === 'dark');\n  else applyTheme(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);\n  window.addEventListener('message', function (e) {\n    if (e.data && e.data.pdv === 'theme') applyTheme(e.data.dark);\n  });\n\n  function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }\n\n  ready(function () {\n    // Tableaux larges : défilement horizontal propre (hors tableaux imbriqués).\n    var tables = document.querySelectorAll('.content table');\n    for (var i = 0; i < tables.length; i++) {\n      var t = tables[i];\n      if (t.parentElement && (t.parentElement.closest('table') || t.parentElement.classList.contains('pdv-table-wrap'))) continue;\n      var w = document.createElement('div');\n      w.className = 'pdv-table-wrap';\n      t.parentNode.insertBefore(w, t);\n      w.appendChild(t);\n    }\n\n    // Liens externes : nouvel onglet quand la page est dans le viewer.\n    if (framed) {\n      var links = document.querySelectorAll('a[href^=\"http\"]');\n      for (var j = 0; j < links.length; j++) { links[j].target = '_blank'; links[j].rel = 'noopener noreferrer'; }\n    }\n\n    // Diagrammes et captures : visionneuse avec zoom et déplacement.\n    document.addEventListener('click', function (e) {\n      var img = e.target && e.target.closest && e.target.closest('.content img');\n      if (!img || img.classList.contains('icon-inline') || img.naturalWidth < 80) return;\n      if (img.closest('a')) return;\n      e.preventDefault();\n      openLightbox(img.currentSrc || img.src, img.alt || '');\n    });\n\n    notify();\n  });\n\n  function openLightbox(src, alt) {\n    var scale = 1, x = 0, y = 0, drag = null;\n    var box = document.createElement('div');\n    box.className = 'pdv-lightbox';\n    box.setAttribute('role', 'dialog');\n    box.setAttribute('aria-label', alt || 'Image');\n    box.innerHTML = '<div class=\"pdv-lightbox-bar\">' +\n      '<button type=\"button\" data-a=\"out\" aria-label=\"Zoom arrière\">−<\/button>' +\n      '<button type=\"button\" data-a=\"fit\" aria-label=\"Taille d\\'origine\">100 %<\/button>' +\n      '<button type=\"button\" data-a=\"in\" aria-label=\"Zoom avant\">+<\/button>' +\n      '<button type=\"button\" data-a=\"open\" aria-label=\"Ouvrir dans un onglet\">↗<\/button>' +\n      '<button type=\"button\" data-a=\"close\" aria-label=\"Fermer\">✕<\/button><\/div>' +\n      '<div class=\"pdv-lightbox-stage\"><img alt=\"\"><\/div>';\n    var stage = box.querySelector('.pdv-lightbox-stage');\n    var im = box.querySelector('img');\n    im.src = src; im.alt = alt;\n    function render() { im.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')'; }\n    function zoom(f) { scale = Math.min(8, Math.max(0.2, scale * f)); render(); }\n    function close() { document.removeEventListener('keydown', onKey); box.remove(); }\n    function onKey(e) { if (e.key === 'Escape') close(); if (e.key === '+') zoom(1.25); if (e.key === '-') zoom(0.8); }\n    box.querySelector('.pdv-lightbox-bar').addEventListener('click', function (e) {\n      var a = e.target.getAttribute('data-a');\n      if (a === 'in') zoom(1.25); else if (a === 'out') zoom(0.8);\n      else if (a === 'fit') { scale = 1; x = 0; y = 0; render(); }\n      else if (a === 'open') window.open(src, '_blank');\n      else if (a === 'close') close();\n    });\n    stage.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });\n    stage.addEventListener('pointerdown', function (e) { drag = { sx: e.clientX - x, sy: e.clientY - y }; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });\n    stage.addEventListener('pointermove', function (e) { if (!drag) return; x = e.clientX - drag.sx; y = e.clientY - drag.sy; render(); });\n    stage.addEventListener('pointerup', function () { drag = null; stage.style.cursor = ''; });\n    stage.addEventListener('click', function (e) { if (e.target === stage) close(); });\n    document.addEventListener('keydown', onKey);\n    document.body.appendChild(box);\n    // Ajuste à l'écran si l'image est plus grande que la fenêtre.\n    im.onload = function () {\n      var r = Math.min((stage.clientWidth - 40) / im.naturalWidth, (stage.clientHeight - 40) / im.naturalHeight, 1);\n      scale = r > 0 ? r : 1; render();\n    };\n    box.querySelector('[data-a=\"close\"]').focus();\n  }\n\n  // Informe le viewer de la page affichée (synchronisation de l'arborescence).\n  function notify() {\n    if (!framed) return;\n    try { window.parent.postMessage({ pdv: 'loaded', href: location.href, title: document.title }, '*'); } catch (e) {}\n  }\n  window.addEventListener('hashchange', notify);\n})();\n";
+var JSZIP_SRC = "jszip.min.js";
+</script>
+<script>
+(function () {
+'use strict';
+
+/* ============================================================
+   1. EXTRACTION (utilisée par la version web ; le script Python
+      fait la même chose pour la version hors ligne)
+   ============================================================ */
+function stripTags(s) { return decodeEntities(s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()); }
+var ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+function decodeEntities(s) {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, function (m, e) {
+    if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+    return ENT[e.toLowerCase()] !== undefined ? ENT[e.toLowerCase()] : m;
+  });
+}
+function extractPage(path, html) {
+  var out = {};
+  var t = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  out.t = t ? stripTags(t[1]) : '';
+  var main = html;
+  var mi = html.search(/<main[\s>]/i);
+  if (mi !== -1) main = html.slice(mi);
+  var h = [], re = /<h([1-4])([^>]*)>([\s\S]*?)<\/h\1>/gi, m;
+  while ((m = re.exec(main)) && h.length < 400) {
+    var id = /\sid="([^"]+)"/i.exec(m[2]);
+    var txt = stripTags(m[3]).slice(0, 140);
+    if (txt) h.push([+m[1], id ? decodeEntities(id[1]) : '', txt]);
+  }
+  out.h = h;
+  var name = path.split('/').pop();
+  if (/^datasource-/i.test(name)) {
+    var tm = /<td>\s*Type\s*<\/td>\s*<td>([\s\S]*?)<\/td>/i.exec(html);
+    out.ds = { type: tm ? stripTags(tm[1]) : '', apis: uniq((html.match(/shared_[a-z0-9]+/gi) || []).map(function (x) { return x.toLowerCase(); })) };
+    if (/NativeCDS|commondataservice/i.test(html)) out.ds.cds = true;
+  }
+  if (/^connections-/i.test(name)) {
+    var apis = [], cm, cre = /connectors\/([a-z0-9_]+)/gi;
+    while ((cm = cre.exec(html))) apis.push(cm[1].toLowerCase());
+    (html.match(/shared_[a-z0-9]+/gi) || []).forEach(function (x) { apis.push(x.toLowerCase()); });
+    out.conn = uniq(apis.map(function (a) { return a.replace(/^shared_/, ''); }));
+  }
+  return out;
+}
+function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+
+/* ============================================================
+   2. MODÈLE : classement de toute la documentation
+   ============================================================ */
+var KINDS = [
+  { pre: 'AppDoc ', key: 'app', label: 'Applications canvas', c: '#7b2a8f', a: 'CA' },
+  { pre: 'MDADoc ', key: 'mda', label: 'Applications pilotées par modèle', c: '#6d28d9', a: 'MD' },
+  { pre: 'FlowDoc ', key: 'flow', label: 'Flux cloud (Power Automate)', c: '#1f5fd6', a: 'FL' },
+  { pre: 'DesktopFlowDoc ', key: 'desktop', label: 'Flux de bureau', c: '#0b63a8', a: 'FB' },
+  { pre: 'AgentDoc ', key: 'agent', label: 'Agents Copilot Studio', c: '#0e7490', a: 'AG' },
+  { pre: 'AIModelDoc ', key: 'ai', label: 'Modèles IA', c: '#be185d', a: 'IA' },
+  { pre: 'BPFDoc ', key: 'bpf', label: 'Flux de processus métier', c: '#b45309', a: 'BPF' },
+  { pre: 'DataflowDoc ', key: 'dataflow', label: 'Dataflows', c: '#0f766e', a: 'DF' },
+  { pre: 'ClassicWorkflowDoc ', key: 'classic', label: 'Workflows classiques', c: '#475569', a: 'WF' }
+];
+var PAGE_LABELS = {
+  index: "Vue d'ensemble", appdetails: "Détails de l'application", variables: 'Variables', datasources: 'Sources de données',
+  resources: 'Ressources', controls: 'Contrôles', connections: 'Références de connexion', triggersactions: 'Déclencheur et actions',
+  knowledge: 'Sources de connaissances', tools: 'Outils', agents: 'Agents connectés', topics: 'Rubriques', entities: 'Entités',
+  channels: 'Canaux', settings: 'Paramètres', mda: 'Documentation', aimodel: 'Documentation', bpf: 'Documentation',
+  desktopflow: 'Documentation', dataflow: 'Documentation', workflow: 'Documentation'
+};
+var PAGE_ORDER = ['index', 'mda', 'aimodel', 'bpf', 'desktopflow', 'dataflow', 'workflow', 'appdetails', 'connections', 'triggersactions', 'variables', 'datasources', 'controls', 'resources', 'knowledge', 'tools', 'agents', 'topics', 'entities', 'channels', 'settings'];
+var SUBFOLDER_LABELS = { actions: 'Actions', topics: 'Rubriques', knowledge: 'Connaissances', screens: 'Écrans' };
+var DIAGRAM_LABELS = {
+  'flow': 'Diagramme du flux', 'flow-detailed': 'Diagramme détaillé', 'screennavigation': 'Navigation entre écrans',
+  'topic-dataflow': 'Flux de données entre rubriques', 'desktopflow-detailed': 'Diagramme du flux de bureau',
+  'solution-components': 'Relations entre composants', 'dataverse': 'Modèle de données Dataverse'
+};
+// Catégories de sources de données et de connecteurs.
+var API_CATS = {
+  commondataservice: 'Dataverse', commondataserviceforapps: 'Dataverse', dynamicscrmonline: 'Dataverse',
+  sharepointonline: 'SharePoint', excelonlinebusiness: 'Excel', excelonline: 'Excel', excelonlinebusinessv2: 'Excel',
+  office365users: 'Office 365 Utilisateurs', office365: 'Outlook (Office 365)', outlook: 'Outlook (Office 365)', office365groups: 'Groupes Microsoft 365',
+  office365groupsmail: 'Groupes Microsoft 365', logicflows: 'Power Automate (flux appelés)', flowpush: 'Notifications Power Automate', approvals: 'Approbations',
+  teams: 'Microsoft Teams', onedriveforbusiness: 'OneDrive', onedrive: 'OneDrive', sql: 'SQL Server', powerbi: 'Power BI',
+  planner: 'Planner', microsoftforms: 'Microsoft Forms', webcontents: 'HTTP et web', azureblob: 'Azure Blob Storage',
+  keyvault: 'Azure Key Vault', aibuilder: 'AI Builder', powerplatformforadmins: 'Administration Power Platform',
+  sendmail: 'E-mail', smtp: 'E-mail', rss: 'RSS', msnweather: 'Météo MSN', todo: 'Microsoft To Do', bingmaps: 'Bing Maps',
+  wordonlinebusiness: 'Word Online', onenote: 'OneNote', yammer: 'Viva Engage', dataverse: 'Dataverse', sqlserver: 'SQL Server',
+  encodianpdf: 'Encodian PDF', encodian: 'Encodian', muhimbipdf: 'Muhimbi PDF', adobepdftools: 'Adobe PDF', docusign: 'DocuSign',
+  servicebus: 'Azure Service Bus', azureopenai: 'Azure OpenAI', cognitiveservicestextanalytics: 'Azure AI Language', http: 'HTTP et web', conversionservice: 'Conversion de contenu'
+};
+var CAT_COLORS = {
+  'Dataverse': '#0f7a43', 'Dataverse — choix': '#15803d', 'Dataverse — vues': '#166534', 'SharePoint': '#03787c',
+  'Excel': '#1d6f42', 'Données statiques / Excel importé': '#4d7c0f', 'Office 365 Utilisateurs': '#c2410c',
+  'Outlook (Office 365)': '#0f6cbd', 'Power Automate (flux appelés)': '#1f5fd6', 'Approbations': '#7c3aed',
+  'Microsoft Teams': '#5b5fc7', 'OneDrive': '#0369a1', 'SQL Server': '#a21caf', 'Power BI': '#b45309'
+};
+function prettyApi(a) {
+  a = a.replace(/^shared_/, '');
+  if (API_CATS[a]) return API_CATS[a];
+  return a.replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+}
+function classifyDataSource(ds) {
+  var type = (ds && ds.type || '').toLowerCase();
+  if (type.indexOf('optionset') !== -1) return 'Dataverse — choix';
+  if (type.indexOf('viewinfo') !== -1) return 'Dataverse — vues';
+  var apis = (ds && ds.apis || []).map(function (a) { return a.replace(/^shared_/, ''); });
+  if (type.indexOf('nativecds') !== -1 || (ds && ds.cds && !apis.length)) return 'Dataverse';
+  for (var i = 0; i < apis.length; i++) if (apis[i]) return prettyApi(apis[i]);
+  if (ds && ds.cds) return 'Dataverse';
+  if (type.indexOf('static') !== -1) return 'Données statiques / Excel importé';
+  return type ? 'Autres sources (' + (ds.type || '') + ')' : 'Autres sources';
+}
+function color(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return 'hsl(' + h + ' 55% 42%)'; }
+function initials(s) { var w = s.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : (w[0] || '')[1] || '')).toUpperCase(); }
+
+function natural(a, b) { return String(a).localeCompare(String(b), 'fr', { numeric: true, sensitivity: 'base' }); }
+function stem(p) { return p.split('/').pop().replace(/\.[^.]+$/, ''); }
+function dirOf(p) { var i = p.lastIndexOf('/'); return i === -1 ? '' : p.slice(0, i); }
+
+function buildModel(raw) {
+  var files = raw.files.slice().sort(natural);
+  var pages = raw.pages || {};
+  var fileSet = {}; files.forEach(function (f) { fileSet[f] = 1; });
+  var used = {};
+  var sections = [];
+  var stats = { kinds: {}, ds: {}, tables: 0, pages: 0 };
+  files.forEach(function (f) { if (/\.html?$/i.test(f)) stats.pages++; });
+
+  function leaf(label, file, extra) { var n = { label: label, file: file }; for (var k in extra || {}) n[k] = extra[k]; used[file.split('#')[0]] = 1; return n; }
+  function group(label, children, extra) { var n = { label: label, children: children, count: children.length }; for (var k in extra || {}) n[k] = extra[k]; return n; }
+  function title(f) { return (pages[f] && pages[f].t) || stem(f); }
+  function preferSvg(list) {
+    var byStem = {};
+    list.forEach(function (f) { var s = stem(f).toLowerCase(); var ext = f.split('.').pop().toLowerCase(); if (!byStem[s] || ext === 'svg') byStem[s] = f; });
+    return Object.keys(byStem).sort(natural).map(function (s) { return byStem[s]; });
+  }
+  function diagramLabel(f) { var s = stem(f).toLowerCase(); if (DIAGRAM_LABELS[s]) return DIAGRAM_LABELS[s]; var m = /^desktopflow-subflow-(.+)-detailed$/.exec(stem(f)); if (m) return 'Sous-flux ' + m[1]; m = /^sitemap-/.exec(s); if (m) return 'Plan du site'; return stem(f).replace(/[-_]+/g, ' '); }
+
+  // --- Solution ---
+  var sol = files.filter(function (f) { return !/\//.test(f) && /^solution-.*\.html?$/i.test(f); })[0];
+  var solutionTitle = raw.title;
+  var solChildren = [];
+  if (sol) {
+    var hs = (pages[sol] && pages[sol].h) || [];
+    solChildren.push(leaf('Vue d\'ensemble', sol, { icon: 'home' }));
+    var sec = hs.filter(function (h) { return h[0] <= 3 && h[1] && !/^(table-|envvar-|optionset-|role-|setting-|formula-table-|dep-)/.test(h[1]); });
+    sec.forEach(function (h) { solChildren.push(leaf(h[2], sol + '#' + h[1])); });
+    var envs = hs.filter(function (h) { return /^envvar-/.test(h[1]); });
+    if (envs.length) solChildren.push(group("Variables d'environnement", envs.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
+    var roles = hs.filter(function (h) { return /^role-/.test(h[1]); });
+    if (roles.length) solChildren.push(group('Rôles de sécurité', roles.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
+    var opts = hs.filter(function (h) { return /^optionset-/.test(h[1]); });
+    if (opts.length) solChildren.push(group('Choix (option sets)', opts.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
+    var sets = hs.filter(function (h) { return /^setting-/.test(h[1]); });
+    if (sets.length) solChildren.push(group('Définitions de paramètres', sets.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
+  }
+  var rootDiagrams = preferSvg(files.filter(function (f) { return !/\//.test(f) && /^(solution-components|dataverse)\.(svg|png)$/i.test(f); }));
+  if (rootDiagrams.length) solChildren.push(group('Diagrammes', rootDiagrams.map(function (f) { return leaf(diagramLabel(f), f, { icon: 'img' }); })));
+  if (solChildren.length) sections.push({ label: 'Solution', nodes: [group(solutionTitle || 'Solution', solChildren, { open: true, dot: ['#3b4fd8', 'S'] })] });
+
+  // --- Composants (*Doc) ---
+  var compFolders = {};
+  files.forEach(function (f) {
+    var top = f.split('/')[0];
+    if (f.indexOf('/') !== -1 && /^[A-Za-z]+Doc /.test(top)) (compFolders[top] = compFolders[top] || []).push(f);
+  });
+  var byKind = {};
+  var appsByFolder = {};
+  Object.keys(compFolders).sort(natural).forEach(function (folder) {
+    var kind = KINDS.filter(function (k) { return folder.indexOf(k.pre) === 0; })[0];
+    if (!kind) { var px = /^([A-Za-z]+)Doc /.exec(folder)[1]; kind = { pre: px + 'Doc ', key: px.toLowerCase(), label: px, c: color(px), a: px.slice(0, 3) }; }
+    var name = folder.slice(kind.pre.length);
+    var list = compFolders[folder];
+    var direct = list.filter(function (f) { return dirOf(f) === folder && /\.html?$/i.test(f); });
+    var indexFile = direct.filter(function (f) { return /^index-/i.test(stem(f)); })[0];
+    var fname = indexFile ? stem(indexFile).replace(/^index-/i, '') : '';
+    function strip(s, pre) { s = s.slice(pre.length); if (fname && s.slice(-(fname.length + 1)) === '-' + fname) s = s.slice(0, -(fname.length + 1)); return s.replace(/-/g, ' ').trim(); }
+    var kids = [], screens = [], dss = [], other = [];
+    direct.forEach(function (f) {
+      var s = stem(f), p = s.split('-')[0].toLowerCase();
+      if (p === 'screen') screens.push(leaf(strip(s, 'screen-'), f));
+      else if (p === 'datasource') dss.push(leaf(strip(s, 'datasource-'), f, { ds: true }));
+      else if (PAGE_LABELS[p]) kids.push(leaf(PAGE_LABELS[p], f, { order: PAGE_ORDER.indexOf(p) }));
+      else other.push(leaf(title(f), f));
+    });
+    kids.sort(function (a, b) { return a.order - b.order; });
+    if (screens.length) kids.push(group('Écrans', screens.sort(function (a, b) { return natural(a.label, b.label); })));
+    if (dss.length) kids.push(group('Sources de données', dss.sort(function (a, b) { return natural(a.label, b.label); })));
+    other.sort(function (a, b) { return natural(a.label, b.label); }).forEach(function (n) { kids.push(n); });
+    // Sous-dossiers (actions/, Topics/, Knowledge/…)
+    var subs = {};
+    list.forEach(function (f) { var d = dirOf(f); if (d !== folder && /\.html?$/i.test(f)) { var sub = d.slice(folder.length + 1).split('/')[0]; (subs[sub] = subs[sub] || []).push(f); } });
+    Object.keys(subs).sort(natural).forEach(function (sub) {
+      var items = subs[sub].map(function (f) { return leaf(sub.toLowerCase() === 'actions' ? stem(f).replace(/_/g, ' ') : (title(f) || stem(f)), f); });
+      items.sort(function (a, b) { return /^trigger$/i.test(a.label) ? -1 : /^trigger$/i.test(b.label) ? 1 : natural(a.label, b.label); });
+      kids.push(group(SUBFOLDER_LABELS[sub.toLowerCase()] || sub, items));
+    });
+    var diags = preferSvg(list.filter(function (f) { return /\.(svg|png)$/i.test(f) && dirOf(f).indexOf(folder) === 0 && !/\/resources\//i.test('/' + f.slice(folder.length + 1)) && (dirOf(f) === folder || /\/Topics$/i.test(dirOf(f))) && !/32\.(png|svg)$/i.test(f); }));
+    if (diags.length) kids.push(group('Diagrammes', diags.map(function (f) { return leaf(diagramLabel(f), f, { icon: 'img' }); })));
+    var node = group(name, kids, { dot: [kind.c, kind.a], kind: kind.key });
+    node.count = undefined;
+    (byKind[kind.key] = byKind[kind.key] || { kind: kind, nodes: [] }).nodes.push(node);
+    stats.kinds[kind.key] = (stats.kinds[kind.key] || 0) + 1;
+    appsByFolder[folder] = name;
+  });
+
+  // --- Sources de données et connecteurs, classées par catégorie ---
+  var cats = {};
+  function addCat(cat, sub, item) {
+    var c = cats[cat] = cats[cat] || { apps: [], flows: [], other: [] };
+    c[sub].push(item);
+  }
+  files.forEach(function (f) {
+    var pg = pages[f]; if (!pg) return;
+    var top = f.split('/')[0];
+    if (pg.ds) {
+      var app = appsByFolder[top] || top;
+      var s = stem(f).replace(/^datasource-/i, '');
+      var idx = files.filter(function (x) { return dirOf(x) === dirOf(f) && /^index-/i.test(stem(x)); })[0];
+      var fname = idx ? stem(idx).replace(/^index-/i, '') : '';
+      if (fname && s.slice(-(fname.length + 1)) === '-' + fname) s = s.slice(0, -(fname.length + 1));
+      addCat(classifyDataSource(pg.ds), 'apps', { label: s.replace(/-/g, ' '), sub: app, file: f });
+    }
+    if (pg.conn) {
+      var flow = appsByFolder[top] || top;
+      pg.conn.forEach(function (api) { addCat(prettyApi(api), top.indexOf('AgentDoc ') === 0 ? 'other' : 'flows', { label: flow, sub: api, file: f }); });
+    }
+  });
+  var catNames = Object.keys(cats).sort(function (a, b) {
+    var na = cats[a].apps.length + cats[a].flows.length + cats[a].other.length, nb = cats[b].apps.length + cats[b].flows.length + cats[b].other.length;
+    return nb - na || natural(a, b);
+  });
+  var dsNodes = catNames.map(function (cat) {
+    var c = cats[cat], kids = [];
+    function items(list) { return list.sort(function (a, b) { return natural(a.label, b.label); }).map(function (i) { return { label: i.label + (i.sub ? ' · ' + i.sub : ''), file: i.file, search: i.label + ' ' + i.sub }; }); }
+    if (c.apps.length) kids.push(group('Dans les applications', items(c.apps)));
+    if (c.flows.length) kids.push(group('Dans les flux', items(c.flows)));
+    if (c.other.length) kids.push(group('Dans les agents', items(c.other)));
+    var total = c.apps.length + c.flows.length + c.other.length;
+    stats.ds[cat] = total;
+    var n = kids.length === 1 ? group(cat, kids[0].children) : group(cat, kids);
+    n.count = total; n.dot = [CAT_COLORS[cat] || color(cat), initials(cat)]; n.cat = cat;
+    return n;
+  });
+  if (dsNodes.length) sections.push({ label: 'Sources de données & connecteurs', nodes: dsNodes, id: 'ds' });
+
+  KINDS.concat(Object.keys(byKind).filter(function (k) { return !KINDS.some(function (x) { return x.key === k; }); }).map(function (k) { return byKind[k].kind; }))
+    .forEach(function (k) {
+      var g = byKind[k.key]; if (!g) return;
+      sections.push({ label: k.label, nodes: g.nodes.sort(function (a, b) { return natural(a.label, b.label); }), id: k.key });
+    });
+
+  // --- Dataverse ---
+  var dvKids = [];
+  if (sol) {
+    var tables = ((pages[sol] && pages[sol].h) || []).filter(function (h) { return /^table-/.test(h[1]); });
+    stats.tables = tables.length;
+    if (tables.length) dvKids.push(group('Tables', tables.map(function (h) { return leaf(h[2].replace(/^Table\s+/i, ''), sol + '#' + h[1], { search: h[2] }); }).sort(function (a, b) { return natural(a.label, b.label); })));
+  }
+  var forms = preferSvg(files.filter(function (f) { return /^Dataverse\/[^/]+\.(svg|png)$/i.test(f); }));
+  if (forms.length) dvKids.push(group('Formulaires (maquettes)', forms.map(function (f) { return leaf(stem(f).replace(/[-_]+/g, ' '), f, { icon: 'img' }); })));
+  var dvHtml = files.filter(function (f) { return /^Dataverse\/.+\.html?$/i.test(f); });
+  if (dvHtml.length) dvKids.push(group('Pages', dvHtml.map(function (f) { return leaf(title(f), f); })));
+  if (dvKids.length) sections.push({ label: 'Dataverse', nodes: dvKids, id: 'dataverse' });
+
+  // --- Ressources web ---
+  var wr = files.filter(function (f) { return (!/\//.test(f) && /^webresources-.*\.html?$/i.test(f)) || /^WebResources\/.+\.html?$/i.test(f); });
+  if (wr.length) sections.push({ label: 'Ressources web', nodes: wr.map(function (f) { return leaf(dirOf(f) ? title(f) : "Vue d'ensemble", f); }), id: 'wr' });
+
+  // --- Tout le reste : aucune page n'est omise ---
+  var rest = files.filter(function (f) { return /\.html?$/i.test(f) && !used[f] && !/(^|\/)viewer\.html$/i.test(f); });
+  if (rest.length) {
+    var byDir = {};
+    rest.forEach(function (f) { (byDir[dirOf(f) || 'Racine'] = byDir[dirOf(f) || 'Racine'] || []).push(f); });
+    sections.push({ label: 'Autres pages', id: 'other', nodes: Object.keys(byDir).sort(natural).map(function (d) { return group(d, byDir[d].map(function (f) { return leaf(title(f), f); })); }) });
+  }
+  return { title: solutionTitle, sections: sections, stats: stats, sol: sol };
+}
+
+/* ============================================================
+   3. INTERFACE
+   ============================================================ */
+var $ = function (id) { return document.getElementById(id); };
+var tree = $('tree'), frame = $('frame'), panel = $('panel');
+var MODEL = null, RAW = null, FS = null; // FS : fichiers du ZIP (version web)
+var nodeByFile = {}, current = null, hist = [], hi = -1, allOpen = false;
+var MODE = BOOT ? 'local' : 'web';
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+function renderTree() {
+  tree.innerHTML = '';
+  nodeByFile = {};
+  var home = document.createElement('div');
+  home.appendChild(makeRow({ label: 'Accueil de la documentation', home: true, dot: ['#3b4fd8', '⌂'] }, 0, []));
+  tree.appendChild(home);
+  MODEL.sections.forEach(function (sec) {
+    var lab = document.createElement('div'); lab.className = 'section-label'; lab.textContent = sec.label; lab.id = 'sec-' + (sec.id || '');
+    tree.appendChild(lab);
+    sec.nodes.forEach(function (n) { tree.appendChild(renderNode(n, 0, [sec.label])); });
+  });
+  var hits = document.createElement('div'); hits.className = 'hits'; hits.id = 'hits'; hits.style.display = 'none';
+  tree.appendChild(hits);
+}
+function makeRow(node, depth, trail) {
+  var row = document.createElement('div');
+  row.className = 'row'; row.tabIndex = 0; row.style.paddingLeft = (8 + depth * 2) + 'px';
+  row.setAttribute('role', 'treeitem');
+  var tw = document.createElement('span'); tw.className = 'twisty' + (node.children ? '' : ' leaf'); tw.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  row.appendChild(tw);
+  if (node.dot) { var d = document.createElement('span'); d.className = 'dot'; d.style.background = node.dot[0]; d.textContent = node.dot[1]; d.setAttribute('aria-hidden', 'true'); row.appendChild(d); }
+  var l = document.createElement('span'); l.className = 'label'; l.textContent = node.label; l.title = node.label; row.appendChild(l);
+  if (node.count) { var c = document.createElement('span'); c.className = 'count'; c.textContent = node.count; row.appendChild(c); }
+  row._node = node; row._trail = trail.concat(node.label); row._search = (node.label + ' ' + (node.search || '')).toLowerCase();
+  if (node.home) row.addEventListener('click', function () { showHome(true); });
+  return row;
+}
+function renderNode(node, depth, trail) {
+  var el = document.createElement('div'); el.className = 'node';
+  var row = makeRow(node, depth, trail); el.appendChild(row);
+  if (node.file) {
+    row.dataset.file = node.file;
+    if (!nodeByFile[node.file]) nodeByFile[node.file] = row;
+    var base = node.file.split('#')[0];
+    if (!nodeByFile[base]) nodeByFile[base] = row;
+    row.addEventListener('click', function () { go(node.file); });
+    row.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(node.file); });
+  } else if (node.children) {
+    var ch = document.createElement('div'); ch.className = 'children'; ch.setAttribute('role', 'group');
+    node.children.forEach(function (c) { ch.appendChild(renderNode(c, depth + 1, row._trail)); });
+    el.appendChild(ch);
+    if (node.open) { ch.classList.add('open'); row.firstChild.classList.add('open'); }
+    row.setAttribute('aria-expanded', node.open ? 'true' : 'false');
+    var toggle = function () { var o = ch.classList.toggle('open'); row.firstChild.classList.toggle('open', o); row.setAttribute('aria-expanded', o); };
+    row.addEventListener('click', toggle);
+    row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  }
+  return el;
+}
+function expandTo(row) {
+  var el = row.parentElement;
+  while (el && el !== tree) {
+    if (el.classList.contains('children')) { el.classList.add('open'); var r = el.previousElementSibling; if (r) { r.firstChild.classList.add('open'); r.setAttribute('aria-expanded', 'true'); } }
+    el = el.parentElement;
+  }
+}
+function setActive(row) {
+  tree.querySelectorAll('.row.active').forEach(function (r) { r.classList.remove('active'); });
+  if (!row) return;
+  row.classList.add('active'); expandTo(row);
+  var tr = tree.getBoundingClientRect(), rr = row.getBoundingClientRect();
+  if (rr.top < tr.top || rr.bottom > tr.bottom) row.scrollIntoView({ block: 'center' });
+}
+function setCrumbs(parts) {
+  var c = $('crumbs'); c.innerHTML = '';
+  parts.forEach(function (p, i) {
+    if (i) { var s = document.createElement('span'); s.className = 'sep'; s.textContent = '/'; c.appendChild(s); }
+    var e = document.createElement('span'); e.textContent = p; if (i === parts.length - 1) e.className = 'cur'; c.appendChild(e);
+  });
+}
+
+/* ---------- Navigation ---------- */
+function isDark() { return document.documentElement.classList.contains('pdv-dark'); }
+function go(path, push) {
+  if (push === undefined) push = true;
+  current = path;
+  panel.style.display = 'none'; frame.style.display = 'block';
+  var parts = path.split('#'), file = parts[0], hash = parts[1] ? '#' + parts[1] : '';
+  if (MODE === 'local') {
+    frame.src = encodeURI(file).replace(/#/g, '%23') + '?embed=1&theme=' + (isDark() ? 'dark' : 'light') + (hash ? '#' + encodeURIComponent(parts[1]) : '');
+  } else {
+    webUrl(file).then(function (u) { frame.src = u + hash; }).catch(function (e) { showError(e); });
+  }
+  sync(path, push);
+  closeMenu();
+}
+function sync(path, push) {
+  current = path;
+  var row = nodeByFile[path] || nodeByFile[path.split('#')[0]];
+  setActive(row);
+  setCrumbs(row ? row._trail : [path]);
+  document.title = (row ? row._node.label : path) + ' — ' + (MODEL.title || 'Documentation');
+  var h = '#/' + encodeURIComponent(path);
+  if (push) { hist.splice(hi + 1); hist.push(path); hi = hist.length - 1; }
+  try { history.replaceState(null, '', h); } catch (e) {}
+  navButtons();
+}
+function navButtons() { $('back-btn').disabled = hi <= 0; $('fwd-btn').disabled = hi >= hist.length - 1; }
+$('back-btn').onclick = function () { if (hi > 0) { hi--; var p = hist[hi]; p === ':home' ? showHome(false) : go(p, false); } };
+$('fwd-btn').onclick = function () { if (hi < hist.length - 1) { hi++; var p = hist[hi]; p === ':home' ? showHome(false) : go(p, false); } };
+$('open-btn').onclick = function () {
+  if (!current) return;
+  if (MODE === 'local') window.open(encodeURI(current.split('#')[0]).replace(/#/g, '%23') + (current.indexOf('#') !== -1 ? '#' + current.split('#')[1] : ''), '_blank');
+  else webUrl(current.split('#')[0]).then(function (u) { window.open(u, '_blank'); });
+};
+
+// Version hors ligne : la page signale sa présence (liens internes cliqués).
+window.addEventListener('message', function (e) {
+  if (!e.data || e.data.pdv !== 'loaded' || MODE !== 'local') return;
+  var href = String(e.data.href || '');
+  var base = location.href.split('#')[0]; base = base.slice(0, base.lastIndexOf('/') + 1);
+  if (href.indexOf(base) !== 0) return;
+  var rel = href.slice(base.length).replace(/\?[^#]*/, '');
+  try { rel = decodeURIComponent(rel); } catch (x) {}
+  if (rel.split('#')[0] !== (current || '').split('#')[0] || rel !== current) {
+    if (nodeByFile[rel] || nodeByFile[rel.split('#')[0]]) sync(rel, true);
+  }
+});
+
+/* ---------- Version web : rendu des pages depuis le ZIP ---------- */
+var blobCache = {}, htmlCache = {};
+function resolvePath(from, ref) {
+  var parts = dirOf(from) ? dirOf(from).split('/') : [];
+  ref.split('/').forEach(function (p) { if (p === '..') parts.pop(); else if (p && p !== '.') parts.push(p); });
+  return parts.join('/');
+}
+function mime(f) {
+  var e = f.split('.').pop().toLowerCase();
+  return { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', css: 'text/css', js: 'text/javascript', html: 'text/html', htm: 'text/html', json: 'application/json' }[e] || 'application/octet-stream';
+}
+function assetUrl(path) {
+  if (blobCache[path]) return blobCache[path];
+  var entry = FS[path];
+  if (!entry) return Promise.resolve(null);
+  blobCache[path] = entry.async('uint8array').then(function (bytes) { return URL.createObjectURL(new Blob([bytes], { type: mime(path) })); });
+  return blobCache[path];
+}
+function webUrl(path) {
+  if (!/\.html?$/i.test(path)) return assetUrl(path).then(function (u) { if (!u) throw new Error('Fichier introuvable : ' + path); return u; });
+  if (htmlCache[path]) return htmlCache[path];
+  htmlCache[path] = FS[path].async('string').then(function (text) {
+    var doc = new DOMParser().parseFromString(text, 'text/html');
+    var jobs = [];
+    function rewrite(el, attr) {
+      var v = el.getAttribute(attr); if (!v || /^(https?:|data:|blob:|mailto:|#|javascript:)/i.test(v)) return;
+      var target = resolvePath(path, decodeSafe(v.split('#')[0].split('?')[0]));
+      if (!FS[target]) return;
+      jobs.push(assetUrl(target).then(function (u) { if (u) el.setAttribute(attr, u); }));
+    }
+    doc.querySelectorAll('img[src],script[src],source[src],embed[src],image[href]').forEach(function (el) { rewrite(el, el.hasAttribute('src') ? 'src' : 'href'); });
+    doc.querySelectorAll('link[href]').forEach(function (el) { rewrite(el, 'href'); });
+    doc.querySelectorAll('object[data]').forEach(function (el) { rewrite(el, 'data'); });
+    doc.querySelectorAll('a[href]').forEach(function (a) {
+      var v = a.getAttribute('href');
+      if (!v || /^(https?:|mailto:|#|javascript:|data:)/i.test(v)) return;
+      var hash = v.indexOf('#') !== -1 ? v.slice(v.indexOf('#')) : '';
+      var target = resolvePath(path, decodeSafe(v.split('#')[0].split('?')[0]));
+      a.setAttribute('data-pdv-target', target + hash);
+      a.setAttribute('href', '#' + (hash ? hash.slice(1) : ''));
+    });
+    var head = doc.head || doc.documentElement;
+    var st = doc.createElement('style'); st.textContent = THEME_CSS; head.appendChild(st);
+    var sc = doc.createElement('script'); sc.textContent = PAGE_JS; head.appendChild(sc);
+    return Promise.all(jobs).then(function () {
+      var out = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+      return URL.createObjectURL(new Blob([out], { type: 'text/html' }));
+    });
+  });
+  return htmlCache[path];
+}
+function decodeSafe(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+frame.addEventListener('load', function () {
+  if (MODE !== 'web') return;
+  var d; try { d = frame.contentDocument; } catch (e) { return; }
+  if (!d) return;
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-pdv-target]');
+    if (!a) return;
+    e.preventDefault();
+    var t = a.getAttribute('data-pdv-target');
+    var file = t.split('#')[0];
+    if (file === (current || '').split('#')[0] && t.indexOf('#') !== -1) {
+      var el = d.getElementById(t.split('#')[1]); if (el) el.scrollIntoView(); sync(t, true); return;
+    }
+    if (FS[file]) go(t); else if (/^https?:/i.test(a.href)) window.open(a.href, '_blank');
+  });
+});
+
+/* ---------- Recherche ---------- */
+var search = $('search'), timer;
+function runSearch(q) {
+  q = q.trim().toLowerCase();
+  $('search-box').classList.toggle('has-text', !!q);
+  var hits = $('hits');
+  var rows = tree.querySelectorAll('.row');
+  if (!q) {
+    tree.querySelectorAll('.node').forEach(function (n) { n.style.display = ''; });
+    rows.forEach(function (r) { var l = r.querySelector('.label'); l.textContent = r._node.label; });
+    tree.querySelectorAll('.section-label').forEach(function (s) { s.style.display = ''; });
+    hits.style.display = 'none';
+    return;
+  }
+  tree.querySelectorAll('.node').forEach(function (n) { n.style.display = 'none'; });
+  var any = 0;
+  rows.forEach(function (r) {
+    var l = r.querySelector('.label'), t = r._node.label;
+    if (r._node.home) return;
+    if (r._search.indexOf(q) !== -1) {
+      any++;
+      var i = t.toLowerCase().indexOf(q);
+      l.innerHTML = i === -1 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+      var n = r.parentElement; n.style.display = '';
+      n.querySelectorAll('.node').forEach(function (x) { x.style.display = ''; });
+      var p = n.parentElement;
+      while (p && p !== tree) { if (p.classList.contains('node')) p.style.display = ''; if (p.classList.contains('children')) { p.classList.add('open'); p.previousElementSibling.firstChild.classList.add('open'); } p = p.parentElement; }
+    } else l.textContent = t;
+  });
+  tree.querySelectorAll('.section-label').forEach(function (s) {
+    var n = s.nextElementSibling, vis = false;
+    while (n && !n.classList.contains('section-label') && !n.classList.contains('hits')) { if (n.style.display !== 'none') vis = true; n = n.nextElementSibling; }
+    s.style.display = vis ? '' : 'none';
+  });
+  // Recherche dans les titres de toutes les pages.
+  var res = [];
+  var pages = RAW.pages || {};
+  Object.keys(pages).forEach(function (f) {
+    (pages[f].h || []).forEach(function (h) { if (res.length < 60 && h[2].toLowerCase().indexOf(q) !== -1) res.push({ f: f, h: h }); });
+  });
+  hits.innerHTML = '';
+  if (res.length) {
+    var lab = document.createElement('div'); lab.className = 'section-label'; lab.textContent = 'Dans le contenu des pages (' + (res.length >= 60 ? '60+' : res.length) + ')';
+    hits.appendChild(lab);
+    res.forEach(function (r) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'hit';
+      var row = nodeByFile[r.f]; var where = row ? row._trail.slice(1).join(' › ') : r.f;
+      var t = r.h[2], i = t.toLowerCase().indexOf(q);
+      b.innerHTML = esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)) + '<small>' + esc(where) + '</small>';
+      b.onclick = function () { go(r.f + (r.h[1] ? '#' + r.h[1] : '')); };
+      hits.appendChild(b);
+    });
+  }
+  hits.style.display = res.length ? '' : 'none';
+  if (!any && !res.length) { hits.style.display = ''; hits.innerHTML = '<div class="empty">Aucun résultat pour « ' + esc(q) + ' ».</div>'; }
+}
+search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { runSearch(search.value); }, 90); });
+$('search-clear').onclick = function () { search.value = ''; runSearch(''); search.focus(); };
+document.addEventListener('keydown', function (e) {
+  if (e.key === '/' && document.activeElement !== search && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); search.focus(); search.select(); }
+  else if (e.key === 'Escape' && document.activeElement === search) { search.value = ''; runSearch(''); search.blur(); }
+});
+$('expand-btn').onclick = function () {
+  allOpen = !allOpen;
+  tree.querySelectorAll('.children').forEach(function (c) { c.classList.toggle('open', allOpen); c.previousElementSibling.firstChild.classList.toggle('open', allOpen); });
+};
+
+/* ---------- Thème ---------- */
+$('theme-btn').onclick = function () {
+  var dark = !isDark();
+  document.documentElement.classList.toggle('pdv-dark', dark);
+  try { localStorage.setItem('pdv-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  try { frame.contentWindow.postMessage({ pdv: 'theme', dark: dark }, '*'); } catch (e) {}
+};
+
+/* ---------- Mobile ---------- */
+function closeMenu() { $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); }
+$('menu-btn').onclick = function () { $('sidebar').classList.add('open'); $('scrim').classList.add('show'); };
+$('scrim').onclick = closeMenu;
+$('brand').onclick = function () { if (MODEL) showHome(true); };
+
+/* ---------- Accueil ---------- */
+function showHome(push) {
+  frame.style.display = 'none'; panel.style.display = 'block';
+  current = null;
+  setActive(tree.querySelector('.row'));
+  setCrumbs(['Accueil']);
+  document.title = (MODEL.title || 'Documentation') + ' — Documentation technique';
+  if (push) { hist.splice(hi + 1); hist.push(':home'); hi = hist.length - 1; }
+  try { history.replaceState(null, '', '#'); } catch (e) {}
+  navButtons();
+  var s = MODEL.stats, html = '<div class="panel-inner">';
+  html += '<h1>' + esc(MODEL.title || 'Documentation') + '</h1>';
+  html += '<p class="lead">Documentation technique générée par PowerDocu, classée automatiquement. ' + s.pages + ' pages, aucune omise : utilisez l\'arborescence ou la recherche (touche <b>/</b>).</p>';
+  if (MODEL.sol) html += '<p><button class="btn" id="open-sol" type="button">Ouvrir la vue d\'ensemble de la solution</button></p>';
+  html += '<h2>Composants</h2><div class="cards">';
+  MODEL.sections.forEach(function (sec) {
+    if (!sec.id || sec.id === 'ds' || sec.id === 'other') return;
+    var n = sec.id === 'dataverse' ? (s.tables || sec.nodes.reduce(function (a, x) { return a + (x.count || 0); }, 0)) : sec.nodes.length;
+    html += '<button type="button" class="card" data-sec="' + esc(sec.id) + '"><b>' + n + '</b><span>' + esc(sec.id === 'dataverse' && s.tables ? 'Tables Dataverse' : sec.label) + '</span></button>';
+  });
+  html += '</div>';
+  var cats = Object.keys(s.ds);
+  if (cats.length) {
+    html += '<h2>Sources de données et connecteurs</h2><div class="chips">';
+    cats.sort(function (a, b) { return s.ds[b] - s.ds[a]; }).forEach(function (c) {
+      html += '<button type="button" class="chip" data-cat="' + esc(c) + '"><span class="dot" style="background:' + (CAT_COLORS[c] || color(c)) + '">' + esc(initials(c)) + '</span>' + esc(c) + ' <em>' + s.ds[c] + '</em></button>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+  panel.innerHTML = html;
+  var ob = $('open-sol'); if (ob) ob.onclick = function () { go(MODEL.sol); };
+  panel.querySelectorAll('[data-sec]').forEach(function (b) { b.onclick = function () { focusSection(b.getAttribute('data-sec')); }; });
+  panel.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { focusCat(b.getAttribute('data-cat')); }; });
+}
+function focusSection(id) {
+  var lab = $('sec-' + id); if (!lab) return;
+  $('sidebar').classList.add('open'); $('scrim').classList.add('show');
+  var n = lab.nextElementSibling;
+  while (n && n.classList.contains('node')) { var ch = n.querySelector(':scope > .children'); if (ch) { ch.classList.add('open'); ch.previousElementSibling.firstChild.classList.add('open'); } n = n.nextElementSibling; }
+  lab.scrollIntoView({ block: 'start' });
+}
+function focusCat(cat) {
+  var rows = tree.querySelectorAll('.row');
+  for (var i = 0; i < rows.length; i++) if (rows[i]._node.cat === cat) {
+    var ch = rows[i].nextElementSibling; if (ch) { ch.classList.add('open'); rows[i].firstChild.classList.add('open'); ch.querySelectorAll('.children').forEach(function (c) { c.classList.add('open'); c.previousElementSibling.firstChild.classList.add('open'); }); }
+    $('sidebar').classList.add('open'); $('scrim').classList.add('show');
+    rows[i].scrollIntoView({ block: 'start' }); rows[i].focus(); break;
+  }
+}
+
+/* ---------- Démarrage ---------- */
+function start(raw) {
+  RAW = raw;
+  MODEL = buildModel(raw);
+  $('brand-name').textContent = MODEL.title || 'Documentation';
+  $('brand-mark').textContent = initials(MODEL.title || 'PD');
+  $('foot-info').textContent = MODEL.stats.pages + ' pages · v2.0.0';
+  renderTree();
+  var h = location.hash.replace(/^#\/?/, '');
+  if (h) { var p = decodeSafe(h); if (nodeByFile[p] || nodeByFile[p.split('#')[0]] || (FS && FS[p.split('#')[0]])) { go(p); return; } }
+  showHome(true);
+}
+function showError(e) { var st = $('status'); if (st) { st.className = 'status error'; st.textContent = String(e && e.message || e); } else alert(e && e.message || e); }
+
+if (MODE === 'local') start(BOOT);
+else webLanding();
+
+function webLanding() {
+  setCrumbs(['Bienvenue']);
+  tree.innerHTML = '<div class="empty">Déposez un export PowerDocu pour afficher sa documentation ici.</div>';
+  panel.style.display = 'block';
+  panel.innerHTML = '<div class="panel-inner">' +
+    '<h1>PowerDocu Viewer</h1>' +
+    '<p class="lead">Transformez un export <a href="https://github.com/modery/PowerDocu" target="_blank" rel="noopener">PowerDocu</a> en documentation navigable : arborescence classée, sources de données par catégorie, recherche et thème clair ou sombre.</p>' +
+    '<div class="drop" id="drop"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
+    '<h2>Déposez le ZIP de votre export ici</h2><p>ou choisissez le fichier sur votre ordinateur</p>' +
+    '<label class="btn" for="file">Choisir un fichier ZIP</label><input id="file" type="file" accept=".zip,application/zip" hidden>' +
+    '<div class="progress" id="progress"><div></div></div><div class="status" id="status" role="status" aria-live="polite"></div></div>' +
+    '<div class="note"><span aria-hidden="true">🔒</span><span>Le fichier est lu <b>uniquement dans votre navigateur</b> : rien n\'est envoyé sur internet. Vous pouvez l\'utiliser pour des documentations confidentielles.</span></div>' +
+    '<h2>Mode opératoire</h2><ol class="steps">' +
+    '<li><b>Générer la documentation</b>Dans PowerDocu, documentez votre solution au format <strong>HTML</strong>.</li>' +
+    '<li><b>Compresser le dossier</b>Clic droit sur le dossier « Solution … » › Compresser en ZIP.</li>' +
+    '<li><b>Déposer le ZIP</b>Glissez-le ci-dessus ou cliquez sur « Choisir un fichier ZIP ».</li>' +
+    '<li><b>Naviguer</b>Arborescence à gauche, recherche avec la touche /, clic sur un diagramme pour zoomer.</li></ol>' +
+    '</div>';
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { var f = e.dataTransfer.files[0]; if (f) loadZip(f); });
+  $('file').addEventListener('change', function () { if (this.files[0]) loadZip(this.files[0]); });
+}
+function loadScript(src) { return new Promise(function (ok, ko) { if (window.JSZip) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('Impossible de charger le lecteur de ZIP.')); }; document.head.appendChild(s); }); }
+function progress(p, msg) { var b = $('progress'); if (b) { b.style.display = 'block'; b.firstChild.style.width = Math.round(p * 100) + '%'; } var st = $('status'); if (st) { st.className = 'status'; st.textContent = msg; } }
+function loadZip(file) {
+  if (!/\.zip$/i.test(file.name)) { showError('Choisissez un fichier .zip.'); return; }
+  progress(0.02, 'Ouverture de ' + file.name + '…');
+  loadScript(JSZIP_SRC).then(function () { return JSZip.loadAsync(file); }).then(function (zip) {
+    var all = Object.keys(zip.files).filter(function (k) { return !zip.files[k].dir && !/(^|\/)(__MACOSX|\.DS_Store)/.test(k); });
+    // Trouve la racine de l'export (dossier contenant solution-*.html ou des dossiers *Doc).
+    var roots = {};
+    all.forEach(function (k) {
+      var parts = k.split('/');
+      for (var i = 0; i < parts.length; i++) {
+        var d = parts.slice(0, i).join('/'), name = parts[i];
+        if ((i === parts.length - 1 && /^solution-.*\.html?$/i.test(name)) || (i < parts.length - 1 && /^[A-Za-z]+Doc /.test(name))) { roots[d] = 1; break; }
+      }
+    });
+    var candidates = Object.keys(roots).sort(function (a, b) { return a.split('/').length - b.split('/').length || a.length - b.length; });
+    if (!candidates.length) throw new Error('Ce ZIP ne ressemble pas à un export PowerDocu (aucun fichier solution-*.html ni dossier AppDoc / FlowDoc…). Vérifiez que la documentation a été générée au format HTML.');
+    var root = candidates[0], pre = root ? root + '/' : '';
+    FS = {};
+    all.forEach(function (k) { if (k.indexOf(pre) === 0) FS[k.slice(pre.length)] = zip.files[k]; });
+    var files = Object.keys(FS);
+    var htmls = files.filter(function (f) { return /\.html?$/i.test(f) && !/(^|\/)viewer\.html$/i.test(f); });
+    var raw = { title: '', files: files, pages: {} };
+    var done = 0;
+    return htmls.reduce(function (p, f) {
+      return p.then(function () {
+        return FS[f].async('string').then(function (t) {
+          raw.pages[f] = extractPage(f, t);
+          if (++done % 25 === 0) progress(0.05 + 0.9 * done / htmls.length, 'Analyse des pages : ' + done + ' / ' + htmls.length);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      var sol = files.filter(function (f) { return !/\//.test(f) && /^solution-.*\.html?$/i.test(f); })[0];
+      var t = sol && raw.pages[sol] && raw.pages[sol].t;
+      raw.title = (t ? t.replace(/^Solution\s*[-:]\s*/i, '') : '') || (root.split('/').pop() || file.name.replace(/\.zip$/i, '')).replace(/^Solution\s+/i, '').replace(/[_\s]+\d+(?:[._]\d+)+\s*$/, '');
+      progress(1, 'Terminé : ' + htmls.length + ' pages.');
+      start(raw);
+    });
+  }).catch(showError);
+}
+})();
+</script>
+</body>
+</html>

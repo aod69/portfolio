@@ -16,7 +16,7 @@ function sitemap(): Plugin {
       const posts = readdirSync(resolve(__dirname, 'src/posts'))
         .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
         .map((f) => `/ressources/${f.replace(/\.md$/, '')}`)
-      const urls = ['/', '/ressources', ...posts]
+      const urls = ['/', '/ressources', '/outils', '/outils/powerdocu/', ...posts]
       const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
         .map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`)
         .join('\n')}\n</urlset>\n`
