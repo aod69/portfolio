@@ -68,6 +68,7 @@ const fr = {
     write: "M'écrire",
     downloadCv: 'Télécharger mon CV',
     microsoft: 'Microsoft',
+    seeCase: 'Voir la fiche détaillée →',
   },
   profile: {
     role: 'Consultant Power Platform & IA · Pilotage de projets',
@@ -81,7 +82,7 @@ const fr = {
   keyFigures: [
     { value: '250 h/an', label: "gagnées sur un seul processus d'achat" },
     { value: '1 000+', label: 'demandes par an traitées par une seule application' },
-    { value: '13 flux', label: 'Power Automate orchestrés dans une même solution' },
+    { value: '40+ flux', label: 'Power Automate en production sur 4 solutions' },
     { value: '3+ ans', label: "d'expérience Power Platform et data" },
   ],
   sections: {
@@ -98,9 +99,9 @@ const fr = {
     contact: { eyebrow: 'Contact', title: 'Travaillons ensemble', text: 'Je recherche un CDI de consultant ou tech lead Power Platform. Disponible pour échanger sur vos projets de digitalisation.' },
   },
   expertise: [
-    { title: 'Power Apps', text: "Applications canvas pour digitaliser des processus métiers : formulaires de demande, suivi des étapes, saisie unique et interfaces pensées pour l'adoption." },
-    { title: 'Power Automate', text: "Flux d'approbation, notifications automatiques et orchestration de processus complexes, jusqu'à 13 flux coordonnés dans une même solution." },
-    { title: 'Dataverse', text: "Modélisation des données au cœur de mes solutions : tables, relations et traçabilité, jusqu'au rattachement à la ligne budgétaire." },
+    { title: 'Power Apps', text: "Applications canvas pour digitaliser des processus métiers : formulaires de demande, suivi des étapes, génération de PDF, composants réutilisables et interfaces pensées pour l'adoption." },
+    { title: 'Power Automate', text: "Circuits d'approbation, notifications, flux planifiés, déclencheurs Dataverse et Office Scripts pour traiter des fichiers Excel : plus de 40 flux en production." },
+    { title: 'Dataverse', text: "Modélisation des données au cœur de mes solutions, jusqu'à 24 tables pour une seule application : relations, profils et traçabilité jusqu'à la ligne budgétaire." },
     { title: 'Power BI', text: 'Tableaux de bord pour les équipes qualité, logistique, marketing et commerciales : préparation des données, DAX, langage M et règles de partage.' },
     { title: 'Power Pages & AI Builder', text: "Portails et briques d'IA intégrés aux solutions, pour ouvrir les processus et automatiser les tâches répétitives." },
     { title: 'ALM & gouvernance', text: 'Environnements DEV / TEST / PROD, versions et déploiements maîtrisés, intégration à Microsoft 365 et aux applications métiers comme Dynamics 365.' },
@@ -120,6 +121,7 @@ const fr = {
   featured: {
     context: "Grand groupe de l'énergie · Mission Evolutec",
     title: "Digitalisation des demandes d'achat",
+    link: '/ressources/app-outil-achats',
     caseStudy: [
       { label: 'Contexte', text: "Plus de 1 000 demandes d'achat par an, suivies à la main par un département de 20 personnes." },
       { label: 'Solution', text: 'Une application Power Apps sur Dataverse, orchestrée par 13 flux Power Automate, du dépôt de la demande à la ligne budgétaire.' },
@@ -139,18 +141,35 @@ const fr = {
       title: 'Application de demande de badge',
       text: "Plus de 200 demandes par an qui exigeaient chacune 3 à 5 mails manuels. Aujourd'hui : une saisie unique, des notifications automatiques et une visibilité claire sur l'étape en cours.",
       tags: ['Power Apps', 'Power Automate'],
+      link: '/ressources/app-gestion-badges',
+    },
+    {
+      context: "Grand groupe de l'énergie · Mission Evolutec",
+      title: 'Demandes de plans techniques',
+      text: 'Formulaires Excel reçus par e-mail lus par Office Scripts et transformés en demandes Dataverse, avec approbation, relances hebdomadaires et annulation automatique des retards.',
+      tags: ['Power Automate', 'Office Scripts', 'Dataverse'],
+      link: '/ressources/app-mouvements-plans',
+    },
+    {
+      context: "Grand groupe de l'énergie · Mission Evolutec",
+      title: 'Signalétique générée en PDF',
+      text: 'Étiquettes de bureaux, locaux et salles aux formats A5 et A6 : prévisualisation, génération PDF depuis Power Apps et fusion de plusieurs étiquettes en un seul document.',
+      tags: ['Power Apps', 'PDF', 'SharePoint'],
+      link: '/ressources/app-gestion-etiquettes',
     },
     {
       context: 'Thermo Fisher Scientific · Consultant Data',
       title: 'Solution décisionnelle de bout en bout',
       text: 'Pour les services licensing et commercial : collecte des données par API avec des scripts Python, modélisation, tableaux de bord Power BI avec règles de partage, documentation et formation des utilisateurs.',
       tags: ['Python', 'API', 'Power BI'],
+      link: '',
     },
     {
       context: 'Rougeline · Consultant Power Platform',
       title: 'Applications et reporting métiers',
       text: 'Applications low-code pour optimiser les processus, rapports Power BI pour les équipes qualité, logistique et marketing, et exploitation des données ERP (Navision / Dynamics 365).',
       tags: ['Power Apps', 'SharePoint', 'Power BI'],
+      link: '',
     },
   ],
   sideProjects: [
@@ -172,8 +191,8 @@ const fr = {
     },
   ],
   skills: [
-    { title: 'Power Platform', text: 'Power Apps, Power Automate, Power BI, Dataverse, Power Pages, AI Builder, SharePoint, intégrations Microsoft 365' },
-    { title: 'ALM & gouvernance', text: 'Environnements DEV / TEST / PROD, gestion des versions et des déploiements, documentation, respect du RGPD' },
+    { title: 'Power Platform', text: 'Power Apps, Power Automate, Power BI, Dataverse, Power Pages, AI Builder, Plan designer, Office Scripts, SharePoint, intégrations Microsoft 365' },
+    { title: 'ALM & gouvernance', text: 'Solutions et variables d\'environnement, environnements DEV / TEST / PROD, gestion des versions et des déploiements, documentation, respect du RGPD' },
     { title: 'Data', text: 'Python, SQL, DAX, langage M, Power Query, Snowflake, Talend, SQL Server, PostgreSQL' },
     { title: 'Web & IA', text: "React, TypeScript, JavaScript, Supabase, GitHub. En formation continue sur l'IA appliquée à l'automatisation." },
   ],
@@ -244,6 +263,7 @@ const en: Content = {
     write: 'Email me',
     downloadCv: 'Download my resume',
     microsoft: 'Microsoft',
+    seeCase: 'Read the case study →',
   },
   profile: {
     role: 'Power Platform & AI Consultant · Project delivery',
@@ -257,7 +277,7 @@ const en: Content = {
   keyFigures: [
     { value: '250 h/yr', label: 'saved on a single purchasing process' },
     { value: '1,000+', label: 'requests a year handled by one app' },
-    { value: '13 flows', label: 'Power Automate flows orchestrated in one solution' },
+    { value: '40+ flows', label: 'Power Automate flows in production across 4 solutions' },
     { value: '3+ yrs', label: 'of Power Platform and data experience' },
   ],
   sections: {
@@ -274,9 +294,9 @@ const en: Content = {
     contact: { eyebrow: 'Contact', title: "Let's work together", text: "I'm looking for a permanent role as a Power Platform consultant or tech lead. Happy to talk about your digital transformation projects." },
   },
   expertise: [
-    { title: 'Power Apps', text: 'Canvas apps that digitise business processes: request forms, step tracking, single data entry and interfaces designed for adoption.' },
-    { title: 'Power Automate', text: 'Approval flows, automatic notifications and orchestration of complex processes, up to 13 coordinated flows in one solution.' },
-    { title: 'Dataverse', text: 'Data modelling at the heart of my solutions: tables, relationships and traceability, down to the budget line.' },
+    { title: 'Power Apps', text: 'Canvas apps that digitise business processes: request forms, step tracking, PDF generation, reusable components and interfaces designed for adoption.' },
+    { title: 'Power Automate', text: 'Approval workflows, notifications, scheduled flows, Dataverse triggers and Office Scripts to process Excel files: more than 40 flows in production.' },
+    { title: 'Dataverse', text: 'Data modelling at the heart of my solutions, up to 24 tables for a single app: relationships, profiles and traceability down to the budget line.' },
     { title: 'Power BI', text: 'Dashboards for quality, logistics, marketing and sales teams: data preparation, DAX, M language and sharing rules.' },
     { title: 'Power Pages & AI Builder', text: 'Portals and AI building blocks built into solutions, to open up processes and automate repetitive tasks.' },
     { title: 'ALM & governance', text: 'DEV / TEST / PROD environments, controlled versions and deployments, integration with Microsoft 365 and business apps such as Dynamics 365.' },
@@ -296,6 +316,7 @@ const en: Content = {
   featured: {
     context: 'Major energy group · Evolutec assignment',
     title: 'Digitising purchase requests',
+    link: '/ressources/app-outil-achats',
     caseStudy: [
       { label: 'Context', text: 'Over 1,000 purchase requests a year, tracked by hand by a 20-person department.' },
       { label: 'Solution', text: 'A Power Apps app on Dataverse, orchestrated by 13 Power Automate flows, from request submission to the budget line.' },
@@ -315,18 +336,35 @@ const en: Content = {
       title: 'Badge request app',
       text: 'Over 200 requests a year, each of which used to take 3 to 5 manual emails. Now: a single entry, automatic notifications and clear visibility of the current step.',
       tags: ['Power Apps', 'Power Automate'],
+      link: '/ressources/app-gestion-badges',
+    },
+    {
+      context: 'Major energy group · Evolutec assignment',
+      title: 'Technical drawing requests',
+      text: 'Excel forms received by email, read with Office Scripts and turned into Dataverse requests, with approval, weekly reminders and automatic cancellation of overdue requests.',
+      tags: ['Power Automate', 'Office Scripts', 'Dataverse'],
+      link: '/ressources/app-mouvements-plans',
+    },
+    {
+      context: 'Major energy group · Evolutec assignment',
+      title: 'Signage generated as PDF',
+      text: 'Office, room and meeting-room labels in A5 and A6: preview, PDF generation from Power Apps and merging of several labels into one document.',
+      tags: ['Power Apps', 'PDF', 'SharePoint'],
+      link: '/ressources/app-gestion-etiquettes',
     },
     {
       context: 'Thermo Fisher Scientific · Data Consultant',
       title: 'End-to-end BI solution',
       text: 'For the licensing and sales teams: data collection through APIs with Python scripts, data modelling, Power BI dashboards with sharing rules, documentation and user training.',
       tags: ['Python', 'API', 'Power BI'],
+      link: '',
     },
     {
       context: 'Rougeline · Power Platform Consultant',
       title: 'Business apps and reporting',
       text: 'Low-code apps to streamline processes, Power BI reports for quality, logistics and marketing teams, and use of ERP data (Navision / Dynamics 365).',
       tags: ['Power Apps', 'SharePoint', 'Power BI'],
+      link: '',
     },
   ],
   sideProjects: [
@@ -348,8 +386,8 @@ const en: Content = {
     },
   ],
   skills: [
-    { title: 'Power Platform', text: 'Power Apps, Power Automate, Power BI, Dataverse, Power Pages, AI Builder, SharePoint, Microsoft 365 integrations' },
-    { title: 'ALM & governance', text: 'DEV / TEST / PROD environments, version and release management, documentation, GDPR compliance' },
+    { title: 'Power Platform', text: 'Power Apps, Power Automate, Power BI, Dataverse, Power Pages, AI Builder, Plan designer, Office Scripts, SharePoint, Microsoft 365 integrations' },
+    { title: 'ALM & governance', text: 'Solutions and environment variables, DEV / TEST / PROD environments, version and release management, documentation, GDPR compliance' },
     { title: 'Data', text: 'Python, SQL, DAX, M language, Power Query, Snowflake, Talend, SQL Server, PostgreSQL' },
     { title: 'Web & AI', text: 'React, TypeScript, JavaScript, Supabase, GitHub. Continuously training in AI applied to automation.' },
   ],

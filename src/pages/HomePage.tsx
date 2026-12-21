@@ -70,7 +70,7 @@ export default function HomePage() {
             </div>
             <dl className="grid grid-cols-2 gap-3 m-0">
               {c.keyFigures.map((f) => (
-                <div key={f.value} className="bg-surface-2 rounded-2xl p-4 flex flex-col-reverse gap-1">
+                <div key={f.value} className="bg-surface-2 rounded-2xl p-4 flex flex-col-reverse justify-end gap-1">
                   <dt className="text-[13px] leading-snug text-muted">{f.label}</dt>
                   <dd className="m-0 font-display text-[26px] font-bold text-ink whitespace-nowrap">{f.value}</dd>
                 </div>
@@ -142,6 +142,11 @@ export default function HomePage() {
               ))}
             </dl>
             <div className="flex flex-wrap gap-2">{c.featured.tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
+            {c.featured.link && (
+              <Link to={c.featured.link} className="self-start font-semibold text-accent hover:text-accent-hover no-underline">
+                {c.ui.seeCase}
+              </Link>
+            )}
           </div>
           <div className="flex-[1_1_340px] grid grid-cols-2 gap-3 content-start">
             {c.featured.stats.map((st) => (
@@ -159,6 +164,11 @@ export default function HomePage() {
               <h3 className="text-2xl font-bold leading-tight">{p.title}</h3>
               <p className="text-base leading-relaxed text-muted">{p.text}</p>
               <div className="flex flex-wrap gap-2 mt-auto pt-1">{p.tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
+              {p.link && (
+                <Link to={p.link} className="self-start font-semibold text-accent hover:text-accent-hover no-underline">
+                  {c.ui.seeCase}
+                </Link>
+              )}
             </article>
           ))}
         </div>

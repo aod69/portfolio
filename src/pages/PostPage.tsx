@@ -46,7 +46,7 @@ export default function PostPage() {
       <div className="rounded-2xl overflow-hidden border border-line">
         <PostCover post={post} size="hero" />
       </div>
-      <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:font-display prose-headings:text-ink prose-p:text-muted prose-li:text-muted prose-strong:text-ink prose-a:text-accent prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-code:bg-surface-2 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-medium prose-pre:bg-surface-2 prose-pre:text-ink prose-pre:border prose-pre:border-line">
+      <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:font-display prose-headings:text-ink prose-p:text-muted prose-li:text-muted prose-strong:text-ink prose-a:text-accent prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-code:bg-surface-2 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-medium prose-pre:bg-surface-2 prose-pre:text-ink prose-pre:border prose-pre:border-line prose-blockquote:not-italic prose-blockquote:font-normal prose-blockquote:text-subtle prose-blockquote:border-accent [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none prose-th:text-ink prose-td:text-muted">
         <div lang={post.translated ? lang : 'fr'}>
           <Markdown remarkPlugins={[remarkGfm]}>{post.content}</Markdown>
         </div>
