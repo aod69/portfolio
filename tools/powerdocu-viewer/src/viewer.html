@@ -132,6 +132,33 @@ html.pdv-dark .error { color: #fda29b; }
   #open-btn, #expand-btn { display: none; }
 }
 .lang-btn { font: 700 12px/1 var(--display); letter-spacing: .04em; }
+/* Fenêtre d'export */
+.modal-back { position: fixed; inset: 0; z-index: 100; background: rgba(12,17,29,.45); display: grid; place-items: center; padding: 16px; }
+.modal, .modal * { box-sizing: border-box; }
+.modal { width: min(680px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; gap: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; box-shadow: 0 30px 80px rgba(0,0,0,.3); overflow: hidden; }
+.modal > * { flex-shrink: 0; }
+.modal > .ex-tree { flex-shrink: 1; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.modal h2 { margin: 0; font: 700 19px var(--display); }
+.ex-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px; }
+.ex-row label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; }
+.ex-row select, .ex-filter { width: 100%; min-width: 0; height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; background: var(--surface); color: var(--ink); font: 14px var(--font); text-overflow: ellipsis; }
+.ex-tree { overflow: auto; min-height: 120px; max-height: 38vh; border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px; }
+.ex-group { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.ex-group:last-child { border-bottom: 0; }
+.ex-gh { display: flex; gap: 8px; align-items: center; font-weight: 700; padding: 4px 0; cursor: pointer; }
+.ex-gh em { font-style: normal; font-weight: 600; color: var(--subtle); font-size: 12px; }
+.ex-item { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0 4px 24px; font-size: 14px; cursor: pointer; }
+.ex-item input { margin-top: 2px; flex-shrink: 0; }
+.ex-item span { min-width: 0; overflow-wrap: anywhere; }
+.ex-opts { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.ex-opts label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.ex-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ex-foot #ex-count { color: var(--muted); font-size: 13px; }
+.ex-actions { display: flex; gap: 8px; margin-left: auto; }
+.ex-hint { margin: 0; color: var(--subtle); font-size: 13px; }
+.modal input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
+@media (max-width: 560px) { .ex-row { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <script>
@@ -527,6 +554,8 @@ function buildModel(raw) {
   return { title: solutionTitle, sections: sections, stats: stats, sol: sol };
 }
 
+/*__SOLUTION_JS__*/
+
 /* ============================================================
    3. INTERFACE
    ============================================================ */
@@ -570,9 +599,9 @@ function renderNode(node, depth, trail) {
   var row = makeRow(node, depth, trail); el.appendChild(row);
   if (node.file) {
     row.dataset.file = node.file;
-    if (!nodeByFile[node.file]) nodeByFile[node.file] = row;
-    var base = node.file.split('#')[0];
-    if (!nodeByFile[base]) nodeByFile[base] = row;
+    var base = node.file.split('#')[0], exact = base === node.file;
+    if (!nodeByFile[node.file] || (exact && nodeByFile[node.file]._viaHash)) nodeByFile[node.file] = row;
+    if (!nodeByFile[base]) { nodeByFile[base] = row; if (!exact) row._viaHash = true; }
     row.addEventListener('click', function () { go(node.file); });
     row.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(node.file); });
   } else if (node.children) {
@@ -616,7 +645,9 @@ function go(path, push) {
   current = path;
   panel.style.display = 'none'; frame.style.display = 'block';
   var parts = path.split('#'), file = parts[0], hash = parts[1] ? '#' + parts[1] : '';
-  if (MODE === 'local') {
+  if (SOLMODE) {
+    solGo(file, hash);
+  } else if (MODE === 'local') {
     frame.src = encodeURI(file).replace(/#/g, '%23') + '?embed=1&theme=' + (isDark() ? 'dark' : 'light') + (hash ? '#' + encodeURIComponent(parts[1]) : '');
   } else {
     webUrl(file).then(function (u) { frame.src = u + hash; }).catch(function (e) { showError(e); });
@@ -640,6 +671,7 @@ $('back-btn').onclick = function () { if (hi > 0) { hi--; var p = hist[hi]; p ==
 $('fwd-btn').onclick = function () { if (hi < hist.length - 1) { hi++; var p = hist[hi]; p === ':home' ? showHome(false) : go(p, false); } };
 $('open-btn').onclick = function () {
   if (!current) return;
+  if (SOLMODE) { var w = window.open(URL.createObjectURL(new Blob([pageHtml(current.split('#')[0]).replace(' class="embed"', '').replace(' class="pdv-dark embed"', ' class="pdv-dark"')], { type: 'text/html' })), '_blank'); return; }
   if (MODE === 'local') window.open(encodeURI(current.split('#')[0]).replace(/#/g, '%23') + (current.indexOf('#') !== -1 ? '#' + current.split('#')[1] : ''), '_blank');
   else webUrl(current.split('#')[0]).then(function (u) { window.open(u, '_blank'); });
 };
@@ -710,9 +742,10 @@ function webUrl(path) {
 }
 function decodeSafe(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
 frame.addEventListener('load', function () {
-  if (MODE !== 'web') return;
+  if (MODE !== 'web' && !SOLMODE) return;
   var d; try { d = frame.contentDocument; } catch (e) { return; }
   if (!d) return;
+  if (SOLMODE) { solFrameLoaded(d); return; }
   d.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-pdv-target]');
     if (!a) return;
@@ -764,7 +797,12 @@ function runSearch(q) {
   var res = [];
   var pages = RAW.pages || {};
   Object.keys(pages).forEach(function (f) {
-    (pages[f].h || []).forEach(function (h) { if (res.length < 60 && h[2].toLowerCase().indexOf(q) !== -1) res.push({ f: f, h: h }); });
+    var hit = false;
+    (pages[f].h || []).forEach(function (h) { if (res.length < 60 && h[2].toLowerCase().indexOf(q) !== -1) { res.push({ f: f, h: h }); hit = true; } });
+    if (!hit && pages[f].x && res.length < 60) {
+      var tx = pages[f].x, i = tx.toLowerCase().indexOf(q);
+      if (i !== -1) { var a = Math.max(0, i - 30); res.push({ f: f, h: [2, '', (a ? '…' : '') + tx.slice(a, i + q.length + 50).replace(/\s+/g, ' ')], snip: true, t: pages[f].t }); }
+    }
   });
   hits.innerHTML = '';
   if (res.length) {
@@ -772,8 +810,9 @@ function runSearch(q) {
     hits.appendChild(lab);
     res.forEach(function (r) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'hit';
-      var row = nodeByFile[r.f]; var where = row ? row._trail.slice(1).join(' › ') : r.f;
+      var row = nodeByFile[r.f]; var where = row ? row._trail.slice(1).join(' › ') : (r.t || r.f);
       var t = r.h[2], i = t.toLowerCase().indexOf(q);
+      if (i === -1) i = 0;
       b.innerHTML = esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)) + '<small>' + esc(where) + '</small>';
       b.onclick = function () { go(r.f + (r.h[1] ? '#' + r.h[1] : '')); };
       hits.appendChild(b);
@@ -817,6 +856,7 @@ function showHome(push) {
   if (push) { hist.splice(hi + 1); hist.push(':home'); hi = hist.length - 1; }
   try { history.replaceState(null, '', '#'); } catch (e) {}
   navButtons();
+  if (SOLMODE) { showSolutionHome(); return; }
   var s = MODEL.stats, html = '<div class="panel-inner">';
   html += '<h1>' + esc(MODEL.title || 'Documentation') + '</h1>';
   html += '<p class="lead">' + (LANG === 'en'
@@ -871,6 +911,7 @@ function focusCat(cat) {
 
 /* ---------- Démarrage ---------- */
 function start(raw) {
+  if (raw && raw.kind === 'solution') { startSolution(raw.sol); return; }
   RAW = raw;
   MODEL = buildModel(raw);
   $('brand-name').textContent = MODEL.title || 'Documentation';
@@ -890,14 +931,14 @@ function switchLang() {
   applyStatic();
   if (MODEL) {
     var keep = current, q = search.value;
-    MODEL = buildModel(RAW);
-    renderTree();
-    if (keep) sync(keep, false); else showHome(false);
+    if (SOLMODE) refreshSolution(); else MODEL = buildModel(RAW);
+    if (!SOLMODE) renderTree();
+    if (keep) { if (SOLMODE) go(keep, false); else sync(keep, false); } else showHome(false);
     if (q) runSearch(q);
   } else webLanding();
 }
 $('lang-btn').onclick = switchLang;
-$('dl-btn').onclick = function () { downloadDoc($('dl-btn')); };
+$('dl-btn').onclick = function () { if (SOLMODE) openExport(null); else downloadDoc($('dl-btn')); };
 
 /* ---------- Version web : téléchargement de la documentation prête à l'emploi ---------- */
 var PDV_START = '<!--pdv:start-->', PDV_END = '<!--pdv:end-->';
@@ -961,33 +1002,35 @@ function webLanding() {
     tree.innerHTML = '<div class="empty">Drop a PowerDocu export to display its documentation here.</div>';
     panel.innerHTML = '<div class="panel-inner">' +
     '<h1>PowerDocu Viewer</h1>' +
-    '<p class="lead">Turn a <a href="https://github.com/modery/PowerDocu" target="_blank" rel="noopener">PowerDocu</a> export into navigable documentation: organised tree, data sources by category, search and light or dark theme.</p>' +
+    '<p class="lead">Drop the <b>export of a Power Platform solution</b> (the ZIP exported from Power Apps) to generate its technical documentation directly, or a <a href="https://github.com/modery/PowerDocu" target="_blank" rel="noopener">PowerDocu</a> export. Export to Word, PDF or HTML: the whole solution, one app, one flow…</p>' +
     '<div class="drop" id="drop"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
-    '<h2>Drop your export ZIP here</h2><p>or choose the file on your computer</p>' +
+    '<h2>Drop your solution ZIP here</h2><p>Power Platform solution export or PowerDocu export · or choose the file on your computer</p>' +
     '<label class="btn" for="file">Choose a ZIP file</label><input id="file" type="file" accept=".zip,application/zip" hidden>' +
     '<div class="progress" id="progress"><div></div></div><div class="status" id="status" role="status" aria-live="polite"></div></div>' +
     '<div class="note"><span aria-hidden="true">🔒</span><span>The file is read <b>only in your browser</b>: nothing is uploaded. You can use it for confidential documentation.</span></div>' +
     '<h2>How to use it</h2><ol class="steps">' +
-    '<li><b>Generate the documentation</b>In PowerDocu, document your solution in <strong>HTML</strong> format.</li>' +
-    '<li><b>Compress the folder</b>Right-click the “Solution …” folder › Compress to ZIP.</li>' +
-    '<li><b>Drop the ZIP</b>Drag it above or click “Choose a ZIP file”.</li>' +
-    '<li><b>Browse</b>Tree on the left, search with the / key, click a diagram to zoom.</li></ol>' +
+    '<li><b>Export the solution</b>In Power Apps › Solutions, select the solution › Export (managed or unmanaged).</li>' +
+    '<li><b>Drop the ZIP</b>Drag it above or click “Choose a ZIP file”. No need to unzip it.</li>' +
+    '<li><b>Browse</b>Apps, screens and formulas, flows and steps, Dataverse tables, data sources by category, quality check.</li>' +
+    '<li><b>Export</b>Word, PDF or offline HTML: whole solution, one app, one flow or a custom selection.</li></ol>' +
+    '<p class="hint">Already have a PowerDocu export (HTML format)? Compress its folder and drop it here too.</p>' +
     '</div>';
   } else {
   tree.innerHTML = '<div class="empty">Déposez un export PowerDocu pour afficher sa documentation ici.</div>';
   panel.innerHTML = '<div class="panel-inner">' +
     '<h1>PowerDocu Viewer</h1>' +
-    '<p class="lead">Transformez un export <a href="https://github.com/modery/PowerDocu" target="_blank" rel="noopener">PowerDocu</a> en documentation navigable : arborescence classée, sources de données par catégorie, recherche et thème clair ou sombre.</p>' +
+    '<p class="lead">Déposez <b>l’export d’une solution Power Platform</b> (le ZIP exporté depuis Power Apps) pour générer directement sa documentation technique, ou un export <a href="https://github.com/modery/PowerDocu" target="_blank" rel="noopener">PowerDocu</a>. Exportez en Word, PDF ou HTML : toute la solution, une application, un flux…</p>' +
     '<div class="drop" id="drop"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
-    '<h2>Déposez le ZIP de votre export ici</h2><p>ou choisissez le fichier sur votre ordinateur</p>' +
+    '<h2>Déposez le ZIP de votre solution ici</h2><p>export de solution Power Platform ou export PowerDocu · ou choisissez le fichier sur votre ordinateur</p>' +
     '<label class="btn" for="file">Choisir un fichier ZIP</label><input id="file" type="file" accept=".zip,application/zip" hidden>' +
     '<div class="progress" id="progress"><div></div></div><div class="status" id="status" role="status" aria-live="polite"></div></div>' +
     '<div class="note"><span aria-hidden="true">🔒</span><span>Le fichier est lu <b>uniquement dans votre navigateur</b> : rien n\'est envoyé sur internet. Vous pouvez l\'utiliser pour des documentations confidentielles.</span></div>' +
     '<h2>Mode opératoire</h2><ol class="steps">' +
-    '<li><b>Générer la documentation</b>Dans PowerDocu, documentez votre solution au format <strong>HTML</strong>.</li>' +
-    '<li><b>Compresser le dossier</b>Clic droit sur le dossier « Solution … » › Compresser en ZIP.</li>' +
-    '<li><b>Déposer le ZIP</b>Glissez-le ci-dessus ou cliquez sur « Choisir un fichier ZIP ».</li>' +
-    '<li><b>Naviguer</b>Arborescence à gauche, recherche avec la touche /, clic sur un diagramme pour zoomer.</li></ol>' +
+    '<li><b>Exporter la solution</b>Dans Power Apps › Solutions, sélectionnez la solution › Exporter (gérée ou non gérée).</li>' +
+    '<li><b>Déposer le ZIP</b>Glissez-le ci-dessus ou cliquez sur « Choisir un fichier ZIP ». Inutile de le décompresser.</li>' +
+    '<li><b>Naviguer</b>Applications, écrans et formules, flux et étapes, tables Dataverse, sources de données par catégorie, contrôle qualité.</li>' +
+    '<li><b>Exporter</b>Word, PDF ou HTML hors ligne : toute la solution, une application, un flux ou une sélection.</li></ol>' +
+    '<p class="hint">Vous avez déjà un export PowerDocu (format HTML) ? Compressez son dossier et déposez-le aussi ici.</p>' +
     '</div>';
   }
   var drop = $('drop');
@@ -996,13 +1039,13 @@ function webLanding() {
   drop.addEventListener('drop', function (e) { var f = e.dataTransfer.files[0]; if (f) loadZip(f); });
   $('file').addEventListener('change', function () { if (this.files[0]) loadZip(this.files[0]); });
 }
-function loadScript(src) { return new Promise(function (ok, ko) { if (window.JSZip) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error(T('Impossible de charger le lecteur de ZIP.'))); }; document.head.appendChild(s); }); }
+function loadScript(src, global) { global = global || 'JSZip'; return new Promise(function (ok, ko) { if (window[global]) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error(T('Impossible de charger le lecteur de ZIP.'))); }; document.head.appendChild(s); }); }
 function progress(p, msg) { var b = $('progress'); if (b) { b.style.display = 'block'; b.firstChild.style.width = Math.round(p * 100) + '%'; } var st = $('status'); if (st) { st.className = 'status'; st.textContent = msg; } }
 function diagnoseZip(all) {
   var en = LANG === 'en';
   var names = all.map(function (k) { return k.split('/').pop().toLowerCase(); });
   var has = function (re) { return names.some(function (n) { return re.test(n); }); };
-  if (has(/^(solution|customizations)\.xml$/))
+  if (false && has(/^(solution|customizations)\.xml$/))
     return en ? 'This ZIP is the Power Platform solution export (solution.xml, customizations.xml), not the documentation. Open it in PowerDocu first, generate the documentation in HTML format, then compress the output folder and drop that ZIP.'
               : "Ce ZIP est l'export de la solution Power Platform (solution.xml, customizations.xml), pas la documentation. Ouvrez-le d'abord dans PowerDocu, générez la documentation au format HTML, puis compressez le dossier produit et déposez ce ZIP-là.";
   if (has(/\.msapp$/)) return en ? 'This ZIP contains an app (.msapp), not the documentation. Run it through PowerDocu first (HTML format), then drop the compressed output folder.'
@@ -1022,6 +1065,11 @@ function loadZip(file) {
   progress(0.02, (LANG === 'en' ? 'Opening ' : 'Ouverture de ') + file.name + '…');
   loadScript(JSZIP_SRC).then(function () { return JSZip.loadAsync(file); }).then(function (zip) {
     var all = Object.keys(zip.files).filter(function (k) { return !zip.files[k].dir && !/(^|\/)(__MACOSX|\.DS_Store)/.test(k); });
+    var sroot = isSolutionZip(all);
+    if (sroot !== undefined) {
+      ROOT_NAME = (sroot.replace(/\/$/, '').split('/').pop() || file.name.replace(/\.zip$/i, '')).trim();
+      return readSolution(zip, sroot, progress).then(function (sol) { startSolution(sol); });
+    }
     // Trouve la racine de l'export (dossier contenant solution-*.html ou des dossiers *Doc).
     var roots = {};
     all.forEach(function (k) {

@@ -191,7 +191,7 @@ const fr = {
     },
     {
       title: 'PowerDocu Viewer',
-      text: "Outil gratuit qui transforme un export PowerDocu en documentation technique navigable : rendu uniforme, arborescence classée, sources de données par catégorie et recherche. Utilisable en ligne ou sur poste.",
+      text: "Outil gratuit qui génère la documentation technique d'une solution Power Platform directement depuis son export : applications, flux, tables, sources de données et contrôle qualité. Export Word, PDF ou HTML, pour toute la solution ou un seul flux.",
       tags: ['Power Platform', 'Python', 'JavaScript', 'ALM'],
       url: '/outils',
       urlLabel: "Voir l'outil",
@@ -394,7 +394,7 @@ const en: Content = {
     },
     {
       title: 'PowerDocu Viewer',
-      text: 'Free tool that turns a PowerDocu export into navigable technical documentation: consistent rendering, organised tree, data sources by category and search. Works online or on your computer.',
+      text: 'Free tool that generates the technical documentation of a Power Platform solution straight from its export: apps, flows, tables, data sources and a quality check. Export to Word, PDF or HTML, for the whole solution or a single flow.',
       tags: ['Power Platform', 'Python', 'JavaScript', 'ALM'],
       url: '/outils',
       urlLabel: 'See the tool',

@@ -9,7 +9,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 HOME_URL = "https://elhadj-diallo.pages.dev/outils/powerdocu/"
 
 HERE = Path(__file__).resolve().parent
@@ -33,14 +33,15 @@ def b64(text: str) -> str:
 
 
 def main() -> None:
-    viewer = common(read("viewer.html"))
+    viewer = common(read("viewer.html").replace("/*__SOLUTION_JS__*/", read("solution.js")))
+    cli_viewer = viewer.replace("__YAML_SRC__", "")
     theme = read("theme.css")
     page = read("page.js")
 
     # 1. Script autonome
     DIST.mkdir(exist_ok=True)
     cli = (common(read("cli.py"))
-           .replace("__VIEWER_B64__", b64(viewer))
+           .replace("__VIEWER_B64__", b64(cli_viewer))
            .replace("__THEME_B64__", b64(theme))
            .replace("__PAGE_B64__", b64(page)))
     (DIST / "powerdocu_viewer.py").write_text(cli, encoding="utf-8")
@@ -53,11 +54,13 @@ def main() -> None:
     web = (viewer.replace("__THEME_CSS_JSON__", js(theme))
            .replace("__PAGE_JS_JSON__", js(page))
            .replace("__JSZIP_SRC__", "jszip.min.js")
+           .replace("__YAML_SRC__", "js-yaml.min.js")
            .replace("__ROBOTS__", "index, follow")
            .replace("__TITLE__", "PowerDocu Viewer — documentation Power Platform navigable")
            .replace("__BOOT__", "null"))
     (WEB / "index.html").write_text(web, encoding="utf-8")
     shutil.copy(SITE / "node_modules" / "jszip" / "dist" / "jszip.min.js", WEB / "jszip.min.js")
+    shutil.copy(SITE / "node_modules" / "js-yaml" / "dist" / "js-yaml.min.js", WEB / "js-yaml.min.js")
 
     # 3. Archive à télécharger
     DOWNLOADS.mkdir(parents=True, exist_ok=True)

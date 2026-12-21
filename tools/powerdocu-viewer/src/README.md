@@ -4,6 +4,12 @@ Transforme un export [PowerDocu](https://github.com/modery/PowerDocu) en documen
 
 **Version en ligne, sans installation :** __HOME_URL__ (le ZIP est lu dans votre navigateur, rien n'est envoyé).
 
+## Nouveau : directement depuis l'export de la solution
+
+Dans la version en ligne (__HOME_URL__), déposez le ZIP exporté depuis Power Apps › Solutions : la documentation est générée sans PowerDocu (applications, écrans et formules, flux et étapes, tables Dataverse, variables, références de connexion, contrôle qualité) et s'exporte en **Word**, **PDF** ou **HTML hors ligne**, pour toute la solution ou un seul élément.
+
+Ce script reste utile pour restyler un export PowerDocu existant.
+
 ## Ce que fait l'outil
 
 - **Toutes les pages PowerDocu restylées** de façon homogène : même police, mêmes titres, tableaux lisibles et défilants, code, valeurs mises en évidence, thème clair ou sombre.
