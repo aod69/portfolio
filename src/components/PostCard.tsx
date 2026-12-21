@@ -14,7 +14,7 @@ export default function PostCard({ post, compact = false }: { post: Post; compac
           {post.tag && <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-surface-2 text-muted">{post.tag}</span>}
         </div>
         <h3 className="text-xl font-bold leading-snug">
-          <Link to={`/ressources/${post.slug}`} className="text-ink no-underline after:absolute after:inset-0 group-hover:text-accent">
+          <Link to={`/ressources/${post.slug}/`} className="text-ink no-underline after:absolute after:inset-0 group-hover:text-accent">
             {post.title}
           </Link>
         </h3>

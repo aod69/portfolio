@@ -30,7 +30,7 @@ const person = {
 const website = { '@type': 'WebSite', '@id': `${SITE}/#website`, url: SITE, name: `${links.name} — Consultant Power Platform`, inLanguage: 'fr-FR', publisher: { '@id': `${SITE}/#person` } }
 
 function crumbs(items: [string, string][]) {
-  return { '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${path}` })) }
+  return { '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${path === '/' ? '/' : path + '/'}` })) }
 }
 
 export function seoRoutes(): Seo[] {
@@ -48,7 +48,7 @@ export function seoRoutes(): Seo[] {
       title: 'Ressources Power Platform : astuces, tutoriels et études de cas',
       description: 'Astuces Power Apps et Power Automate, bonnes pratiques ALM et études de cas d’applications Power Platform en production, par Elhadj Diallo.',
       type: 'website',
-      jsonLd: [{ '@type': 'CollectionPage', url: `${SITE}/ressources`, name: 'Ressources Power Platform', author: { '@id': `${SITE}/#person` }, hasPart: posts.map((p) => ({ '@type': 'TechArticle', headline: p.title, url: `${SITE}/ressources/${p.slug}` })) }, crumbs([['Accueil', '/'], ['Ressources', '/ressources']]), person],
+      jsonLd: [{ '@type': 'CollectionPage', url: `${SITE}/ressources/`, name: 'Ressources Power Platform', author: { '@id': `${SITE}/#person` }, hasPart: posts.map((p) => ({ '@type': 'TechArticle', headline: p.title, url: `${SITE}/ressources/${p.slug}/` })) }, crumbs([['Accueil', '/'], ['Ressources', '/ressources']]), person],
     },
     {
       path: '/outils',
@@ -70,7 +70,7 @@ export function seoRoutes(): Seo[] {
       type: 'article',
       date: p.date,
       jsonLd: [
-        { '@type': 'TechArticle', headline: p.title, description: p.excerpt, datePublished: p.date, dateModified: p.date, inLanguage: 'fr-FR', keywords: ['Power Platform', p.tag].filter(Boolean).join(', '), url: `${SITE}/ressources/${p.slug}`, image: IMAGE, author: { '@id': `${SITE}/#person` }, publisher: { '@id': `${SITE}/#person` } },
+        { '@type': 'TechArticle', headline: p.title, description: p.excerpt, datePublished: p.date, dateModified: p.date, inLanguage: 'fr-FR', keywords: ['Power Platform', p.tag].filter(Boolean).join(', '), url: `${SITE}/ressources/${p.slug}/`, image: IMAGE, author: { '@id': `${SITE}/#person` }, publisher: { '@id': `${SITE}/#person` } },
         crumbs([['Accueil', '/'], ['Ressources', '/ressources'], [p.title, `/ressources/${p.slug}`]]),
         person,
       ],
@@ -83,7 +83,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 /** Balises <head> d'une page. */
 export function headTags(s: Seo): string {
-  const url = `${SITE}${s.path === '/' ? '/' : s.path}`
+  const url = `${SITE}${s.path === '/' ? '/' : s.path + '/'}`
   const full = s.path === '/' ? s.title : `${s.title} | ${links.name}`
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': s.jsonLd }).replace(/</g, '\\u003c')
   return [

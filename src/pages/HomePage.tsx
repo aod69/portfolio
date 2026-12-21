@@ -48,7 +48,7 @@ export default function HomePage() {
               <a href="#realisations" className="bg-accent hover:bg-accent-hover text-on-accent px-6 h-12 inline-flex items-center rounded-xl font-semibold no-underline">
                 {c.ui.seeWork}
               </a>
-              <Link to="/ressources" className="bg-surface text-ink border border-line hover:border-subtle px-6 h-12 inline-flex items-center rounded-xl font-semibold no-underline">
+              <Link to="/ressources/" className="bg-surface text-ink border border-line hover:border-subtle px-6 h-12 inline-flex items-center rounded-xl font-semibold no-underline">
                 {c.ui.readTips}
               </Link>
             </div>
@@ -216,7 +216,7 @@ export default function HomePage() {
               <a href={lang === 'en' ? '/outils/powerdocu/?lang=en' : '/outils/powerdocu/?lang=fr'} className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-6 h-12 rounded-xl font-semibold no-underline">
                 {lang === 'en' ? 'Document my solution' : 'Documenter ma solution'} →
               </a>
-              <Link to="/ressources/documenter-solution-power-platform" className="inline-flex items-center px-6 h-12 rounded-xl font-semibold no-underline border border-white/20 text-band-ink hover:bg-white/10">
+              <Link to="/ressources/documenter-solution-power-platform/" className="inline-flex items-center px-6 h-12 rounded-xl font-semibold no-underline border border-white/20 text-band-ink hover:bg-white/10">
                 {lang === 'en' ? 'How it works' : 'Comment ça marche'}
               </Link>
             </div>
@@ -245,7 +245,7 @@ export default function HomePage() {
           ) : (
             <p className="text-muted bg-surface border border-dashed border-line rounded-2xl p-8 text-center">{c.ui.emptyCategory}</p>
           )}
-          <Link to="/ressources" className="self-start inline-flex items-center gap-2 font-semibold text-accent hover:text-accent-hover no-underline">
+          <Link to="/ressources/" className="self-start inline-flex items-center gap-2 font-semibold text-accent hover:text-accent-hover no-underline">
             {c.ui.allResources} →
           </Link>
         </div>

@@ -21,7 +21,7 @@ for (const r of routes) {
 
 // Plan du site et robots.txt
 const today = new Date().toISOString().slice(0, 10)
-const urls = routes.map((r) => ({ loc: `${SITE}${r.path}`, lastmod: r.date || today, priority: r.path === '/' ? '1.0' : r.path.split('/').length > 2 ? '0.7' : '0.8' }))
+const urls = routes.map((r) => ({ loc: `${SITE}${r.path === '/' ? '/' : r.path + '/'}`, lastmod: r.date || today, priority: r.path === '/' ? '1.0' : r.path.split('/').length > 2 ? '0.7' : '0.8' }))
 urls.push({ loc: `${SITE}/outils/powerdocu/`, lastmod: today, priority: '0.9' })
 writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority></url>`).join('\n')}\n</urlset>\n`)
 writeFileSync(resolve(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)

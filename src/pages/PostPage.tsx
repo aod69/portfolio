@@ -20,7 +20,7 @@ export default function PostPage() {
 
   return (
     <article className="max-w-[780px] mx-auto px-6 py-12 md:py-16 flex flex-col gap-6">
-      <Link to="/ressources" className="self-start text-[15px] font-semibold text-accent hover:text-accent-hover no-underline">
+      <Link to="/ressources/" className="self-start text-[15px] font-semibold text-accent hover:text-accent-hover no-underline">
         {c.ui.back}
       </Link>
       <div className="flex flex-wrap gap-2">

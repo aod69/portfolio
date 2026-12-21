@@ -77,8 +77,8 @@ export default function Layout() {
   const nav = [
     { href: '/#expertise', label: c.ui.nav.expertise },
     { href: '/#realisations', label: c.ui.nav.realisations },
-    { href: '/ressources', label: c.ui.nav.ressources },
-    { href: '/outils', label: c.ui.nav.outils },
+    { href: '/ressources/', label: c.ui.nav.ressources },
+    { href: '/outils/', label: c.ui.nav.outils },
     { href: '/#parcours', label: c.ui.nav.parcours },
     { href: '/#contact', label: c.ui.nav.contact },
   ]
@@ -165,8 +165,8 @@ export default function Layout() {
         <div className="max-w-[1160px] mx-auto px-6 py-8 flex flex-wrap justify-between gap-4">
           <span>© {new Date().getFullYear()} {links.name} · {c.ui.footerPlace}</span>
           <div className="flex flex-wrap gap-5">
-            <Link to="/ressources" className="text-muted hover:text-ink no-underline">{c.ui.nav.ressources}</Link>
-            <Link to="/outils" className="text-muted hover:text-ink no-underline">{c.ui.nav.outils}</Link>
+            <Link to="/ressources/" className="text-muted hover:text-ink no-underline">{c.ui.nav.ressources}</Link>
+            <Link to="/outils/" className="text-muted hover:text-ink no-underline">{c.ui.nav.outils}</Link>
             {links.linkedin && (
               <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-ink no-underline">LinkedIn</a>
             )}
