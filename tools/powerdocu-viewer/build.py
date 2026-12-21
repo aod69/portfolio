@@ -34,7 +34,7 @@ def b64(text: str) -> str:
 
 def main() -> None:
     viewer = common(read("viewer.html").replace("/*__SOLUTION_JS__*/", read("solution.js")))
-    cli_viewer = viewer.replace("__YAML_SRC__", "")
+    cli_viewer = viewer.replace("__YAML_SRC__", "").replace("__META__", "")
     theme = read("theme.css")
     page = read("page.js")
 
@@ -55,8 +55,9 @@ def main() -> None:
            .replace("__PAGE_JS_JSON__", js(page))
            .replace("__JSZIP_SRC__", "jszip.min.js")
            .replace("__YAML_SRC__", "js-yaml.min.js")
+           .replace("__META__", "<!--meta:start-->\n<meta name=\"description\" content=\"Outil gratuit pour consultants et développeurs : générez la documentation d'une solution Power Platform (Power Apps, Power Automate, Dataverse) avec diagrammes et contrôle qualité. Export Word, PDF ou HTML. Rien n'est envoyé sur internet.\">\n<link rel=\"canonical\" href=\"https://elhadj-diallo.pages.dev/outils/powerdocu/\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"Elhadj Diallo — Consultant Power Platform\">\n<meta property=\"og:title\" content=\"PowerDocu Viewer — Documentez votre solution Power Platform\">\n<meta property=\"og:description\" content=\"Déposez l'export de la solution : applications, flux, tables Dataverse, diagrammes et contrôle qualité. Export Word, PDF ou HTML. Gratuit.\">\n<meta property=\"og:url\" content=\"https://elhadj-diallo.pages.dev/outils/powerdocu/\">\n<meta property=\"og:image\" content=\"https://elhadj-diallo.pages.dev/og-powerdocu.png\">\n<meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<meta name=\"twitter:image\" content=\"https://elhadj-diallo.pages.dev/og-powerdocu.png\">\n<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"WebApplication\", \"name\": \"PowerDocu Viewer\", \"url\": \"https://elhadj-diallo.pages.dev/outils/powerdocu/\", \"applicationCategory\": \"DeveloperApplication\", \"operatingSystem\": \"Web\", \"isAccessibleForFree\": true, \"offers\": {\"@type\": \"Offer\", \"price\": \"0\", \"priceCurrency\": \"EUR\"}, \"inLanguage\": [\"fr\", \"en\"], \"description\": \"Générez la documentation technique d'une solution Microsoft Power Platform depuis son export : Power Apps, Power Automate, Dataverse, diagrammes, contrôle qualité, export Word, PDF et HTML.\", \"author\": {\"@type\": \"Person\", \"name\": \"Elhadj Diallo\", \"url\": \"https://elhadj-diallo.pages.dev/\"}}</script>\n<!--meta:end-->")
            .replace("__ROBOTS__", "index, follow")
-           .replace("__TITLE__", "PowerDocu Viewer — documentation Power Platform navigable")
+           .replace("__TITLE__", "PowerDocu Viewer — Documentation technique Power Platform gratuite (Word, PDF)")
            .replace("__BOOT__", "null"))
     (WEB / "index.html").write_text(web, encoding="utf-8")
     shutil.copy(SITE / "node_modules" / "jszip" / "dist" / "jszip.min.js", WEB / "jszip.min.js")

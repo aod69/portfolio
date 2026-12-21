@@ -3,8 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PowerDocu Viewer — documentation Power Platform navigable</title>
+<title>PowerDocu Viewer — Documentation technique Power Platform gratuite (Word, PDF)</title>
 <meta name="robots" content="index, follow">
+<!--meta:start-->
+<meta name="description" content="Outil gratuit pour consultants et développeurs : générez la documentation d'une solution Power Platform (Power Apps, Power Automate, Dataverse) avec diagrammes et contrôle qualité. Export Word, PDF ou HTML. Rien n'est envoyé sur internet.">
+<link rel="canonical" href="https://elhadj-diallo.pages.dev/outils/powerdocu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Elhadj Diallo — Consultant Power Platform">
+<meta property="og:title" content="PowerDocu Viewer — Documentez votre solution Power Platform">
+<meta property="og:description" content="Déposez l'export de la solution : applications, flux, tables Dataverse, diagrammes et contrôle qualité. Export Word, PDF ou HTML. Gratuit.">
+<meta property="og:url" content="https://elhadj-diallo.pages.dev/outils/powerdocu/">
+<meta property="og:image" content="https://elhadj-diallo.pages.dev/og-powerdocu.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://elhadj-diallo.pages.dev/og-powerdocu.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PowerDocu Viewer", "url": "https://elhadj-diallo.pages.dev/outils/powerdocu/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "inLanguage": ["fr", "en"], "description": "Générez la documentation technique d'une solution Microsoft Power Platform depuis son export : Power Apps, Power Automate, Dataverse, diagrammes, contrôle qualité, export Word, PDF et HTML.", "author": {"@type": "Person", "name": "Elhadj Diallo", "url": "https://elhadj-diallo.pages.dev/"}}</script>
+<!--meta:end-->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b4fd8'/%3E%3Cpath d='M18 18h18a10 10 0 0 1 0 20h-8v8h-10z' fill='white'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -1947,7 +1961,7 @@ function exportHtmlSite(ids, opt, scope) {
   var sub = subsetSolution(ids);
   return viewerSource().then(function (src) {
     var boot = JSON.stringify({ kind: 'solution', sol: sub }).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-    var out = src.replace(/var JSZIP_SRC = .*;\n/, function () { return 'var JSZIP_SRC = "";\n'; })
+    var out = src.replace(/<!--meta:start-->[\s\S]*?<!--meta:end-->/, '').replace(/var JSZIP_SRC = .*;\n/, function () { return 'var JSZIP_SRC = "";\n'; })
       .replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex">')
       .replace(/<title>[\s\S]*?<\/title>/, function () { return '<title>' + esc(SOL.info.name + ' — ' + L('Documentation technique', 'Technical documentation')) + '</title>'; })
       .replace('var BOOT = null;', function () { return 'var BOOT = ' + boot + ';'; });
@@ -2713,7 +2727,7 @@ function downloadDoc(btn) {
   }).then(function (src) {
     var boot = JSON.stringify({ title: RAW.title, files: names.slice().sort(), pages: RAW.pages, generator: 'PowerDocu Viewer v3.0.0 (web)' }).replace(/<\//g, '<\\/');
     var title = esc(RAW.title || 'Documentation') + ' — ' + T('Documentation technique');
-    var out = src
+    var out = src.replace(/<!--meta:start-->[\s\S]*?<!--meta:end-->/, '')
       .replace(/var THEME_CSS = .*;\n/, function () { return 'var THEME_CSS = null;\n'; })
       .replace(/var PAGE_JS = .*;\n/, function () { return 'var PAGE_JS = null;\n'; })
       .replace(/var JSZIP_SRC = .*;\n/, function () { return 'var JSZIP_SRC = "";\n'; })

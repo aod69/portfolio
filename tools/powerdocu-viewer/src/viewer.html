@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>__TITLE__</title>
 <meta name="robots" content="__ROBOTS__">
+__META__
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b4fd8'/%3E%3Cpath d='M18 18h18a10 10 0 0 1 0 20h-8v8h-10z' fill='white'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -969,7 +970,7 @@ function downloadDoc(btn) {
   }).then(function (src) {
     var boot = JSON.stringify({ title: RAW.title, files: names.slice().sort(), pages: RAW.pages, generator: 'PowerDocu Viewer v__VERSION__ (web)' }).replace(/<\//g, '<\\/');
     var title = esc(RAW.title || 'Documentation') + ' — ' + T('Documentation technique');
-    var out = src
+    var out = src.replace(/<!--meta:start-->[\s\S]*?<!--meta:end-->/, '')
       .replace(/var THEME_CSS = .*;\n/, function () { return 'var THEME_CSS = null;\n'; })
       .replace(/var PAGE_JS = .*;\n/, function () { return 'var PAGE_JS = null;\n'; })
       .replace(/var JSZIP_SRC = .*;\n/, function () { return 'var JSZIP_SRC = "";\n'; })

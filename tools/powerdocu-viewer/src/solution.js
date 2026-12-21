@@ -1391,7 +1391,7 @@ function exportHtmlSite(ids, opt, scope) {
   var sub = subsetSolution(ids);
   return viewerSource().then(function (src) {
     var boot = JSON.stringify({ kind: 'solution', sol: sub }).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-    var out = src.replace(/var JSZIP_SRC = .*;\n/, function () { return 'var JSZIP_SRC = "";\n'; })
+    var out = src.replace(/<!--meta:start-->[\s\S]*?<!--meta:end-->/, '').replace(/var JSZIP_SRC = .*;\n/, function () { return 'var JSZIP_SRC = "";\n'; })
       .replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex">')
       .replace(/<title>[\s\S]*?<\/title>/, function () { return '<title>' + esc(SOL.info.name + ' — ' + L('Documentation technique', 'Technical documentation')) + '</title>'; })
       .replace('var BOOT = null;', function () { return 'var BOOT = ' + boot + ';'; });
