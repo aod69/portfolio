@@ -100,6 +100,9 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
 .chip em { font-style: normal; color: var(--subtle); font-size: 12px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; text-decoration: none; }
 .btn:hover { background: var(--accent-hover); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hint { color: var(--muted); font-size: 13.5px; margin-top: -4px; }
+.btn:disabled { opacity: .6; cursor: progress; }
 .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .drop { margin-top: 8px; border: 2px dashed var(--line); border-radius: 18px; background: var(--surface); padding: 40px 24px; text-align: center; transition: border-color .15s, background .15s; }
 .drop.over { border-color: var(--accent); background: var(--accent-soft); }
@@ -128,6 +131,7 @@ html.pdv-dark .error { color: #fda29b; }
   .menu-btn { display: inline-grid; }
   #open-btn, #expand-btn { display: none; }
 }
+.lang-btn { font: 700 12px/1 var(--display); letter-spacing: .04em; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <script>
@@ -141,7 +145,7 @@ html.pdv-dark .error { color: #fda29b; }
       <div class="brand-mark" id="brand-mark">PD</div>
       <div style="min-width:0">
         <div class="brand-name" id="brand-name">PowerDocu Viewer</div>
-        <div class="brand-sub">Documentation technique</div>
+        <div class="brand-sub" id="brand-sub">Documentation technique</div>
       </div>
     </div>
     <div class="search">
@@ -152,7 +156,7 @@ html.pdv-dark .error { color: #fda29b; }
       </div>
     </div>
     <nav class="tree" id="tree"></nav>
-    <div class="sidebar-foot"><span id="foot-info">PowerDocu Viewer v2.0.0</span><a href="https://elhadj-diallo.pages.dev/outils/powerdocu/" target="_blank" rel="noopener">À propos</a></div>
+    <div class="sidebar-foot"><span id="foot-info">PowerDocu Viewer v2.0.0</span><a href="https://elhadj-diallo.pages.dev/outils/powerdocu/" target="_blank" rel="noopener" id="about-link">À propos</a></div>
   </aside>
   <header class="header">
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Ouvrir la navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -161,6 +165,8 @@ html.pdv-dark .error { color: #fda29b; }
     <div class="crumbs" id="crumbs"></div>
     <button class="icon-btn" id="expand-btn" type="button" title="Tout déplier / replier" aria-label="Tout déplier ou replier"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg></button>
     <button class="icon-btn" id="open-btn" type="button" title="Ouvrir la page dans un nouvel onglet" aria-label="Ouvrir dans un nouvel onglet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+    <button class="icon-btn" id="dl-btn" type="button" title="Télécharger la documentation (ZIP)" aria-label="Télécharger la documentation (ZIP)" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+    <button class="icon-btn lang-btn" id="lang-btn" type="button" title="Switch to English" aria-label="Switch to English">EN</button>
     <button class="icon-btn" id="theme-btn" type="button" title="Thème clair / sombre" aria-label="Changer de thème"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   </header>
   <main class="content" id="content">
@@ -179,6 +185,74 @@ var JSZIP_SRC = "jszip.min.js";
 <script>
 (function () {
 'use strict';
+
+/* ============================================================
+   0. LANGUE (FR / EN)
+   ============================================================ */
+var LANG = (function () {
+  var q = /[?&]lang=(fr|en)\b/i.exec(location.search);
+  if (q) return q[1].toLowerCase();
+  try { var v = localStorage.getItem('pdv-lang'); if (v === 'fr' || v === 'en') return v; } catch (e) {}
+  return /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en';
+})();
+var EN = {
+  // Types de composants
+  'Applications canvas': 'Canvas apps', 'Applications pilotées par modèle': 'Model-driven apps', 'Flux cloud (Power Automate)': 'Cloud flows (Power Automate)',
+  'Flux de bureau': 'Desktop flows', 'Agents Copilot Studio': 'Copilot Studio agents', 'Modèles IA': 'AI models',
+  'Flux de processus métier': 'Business process flows', 'Workflows classiques': 'Classic workflows',
+  // Pages
+  "Vue d'ensemble": 'Overview', "Détails de l'application": 'App details', 'Sources de données': 'Data sources', 'Ressources': 'Resources',
+  'Contrôles': 'Controls', 'Références de connexion': 'Connection references', 'Déclencheur et actions': 'Trigger and actions',
+  'Sources de connaissances': 'Knowledge sources', 'Outils': 'Tools', 'Agents connectés': 'Connected agents', 'Rubriques': 'Topics',
+  'Entités': 'Entities', 'Canaux': 'Channels', 'Paramètres': 'Settings', 'Connaissances': 'Knowledge', 'Écrans': 'Screens',
+  // Diagrammes
+  'Diagramme du flux': 'Flow diagram', 'Diagramme détaillé': 'Detailed diagram', 'Navigation entre écrans': 'Screen navigation',
+  'Flux de données entre rubriques': 'Data flow between topics', 'Diagramme du flux de bureau': 'Desktop flow diagram',
+  'Relations entre composants': 'Component relationships', 'Modèle de données Dataverse': 'Dataverse data model', 'Plan du site': 'Site map',
+  // Sources de données
+  'Office 365 Utilisateurs': 'Office 365 Users', 'Groupes Microsoft 365': 'Microsoft 365 Groups', 'Power Automate (flux appelés)': 'Power Automate (called flows)',
+  'Notifications Power Automate': 'Power Automate notifications', 'Approbations': 'Approvals', 'HTTP et web': 'HTTP and web',
+  'Administration Power Platform': 'Power Platform administration', 'Météo MSN': 'MSN Weather', 'Conversion de contenu': 'Content conversion',
+  'Dataverse — choix': 'Dataverse — choices', 'Dataverse — vues': 'Dataverse — views', 'Données statiques / Excel importé': 'Static data / imported Excel',
+  'Autres sources': 'Other sources',
+  // Groupes et sections
+  "Variables d'environnement": 'Environment variables', 'Rôles de sécurité': 'Security roles', 'Choix (option sets)': 'Choices (option sets)',
+  'Définitions de paramètres': 'Setting definitions', 'Diagrammes': 'Diagrams', 'Dans les applications': 'In apps', 'Dans les flux': 'In flows',
+  'Dans les agents': 'In agents', 'Sources de données & connecteurs': 'Data sources & connectors', 'Formulaires (maquettes)': 'Forms (mock-ups)',
+  'Ressources web': 'Web resources', 'Autres pages': 'Other pages', 'Racine': 'Root',
+  // Interface
+  'Accueil de la documentation': 'Documentation home', 'Accueil': 'Home', 'Bienvenue': 'Welcome', 'Documentation technique': 'Technical documentation',
+  'Composants': 'Components', 'Tables Dataverse': 'Dataverse tables', 'Sources de données et connecteurs': 'Data sources and connectors',
+  "Ouvrir la vue d'ensemble de la solution": 'Open the solution overview', 'À propos': 'About',
+  'Navigation de la documentation': 'Documentation navigation', 'Rechercher (touche /)': 'Search (/ key)', 'Rechercher dans la documentation': 'Search the documentation',
+  'Effacer la recherche': 'Clear search', 'Ouvrir la navigation': 'Open navigation', 'Page précédente': 'Previous page', 'Précédent': 'Back',
+  'Page suivante': 'Next page', 'Suivant': 'Forward', 'Tout déplier / replier': 'Expand / collapse all', 'Tout déplier ou replier': 'Expand or collapse all',
+  'Ouvrir la page dans un nouvel onglet': 'Open the page in a new tab', 'Ouvrir dans un nouvel onglet': 'Open in a new tab',
+  'Thème clair / sombre': 'Light / dark theme', 'Changer de thème': 'Change theme', 'Page de documentation': 'Documentation page',
+  'Choisissez un fichier .zip.': 'Choose a .zip file.', 'Télécharger la documentation (ZIP)': 'Download the documentation (ZIP)',
+  'Préparation du ZIP…': 'Preparing the ZIP…', 'Impossible de charger le lecteur de ZIP.': 'Could not load the ZIP reader.'
+};
+function T(s) {
+  if (LANG !== 'en' || s == null) return s;
+  if (EN[s]) return EN[s];
+  var m = /^Autres sources \((.*)\)$/.exec(s); if (m) return 'Other sources (' + m[1] + ')';
+  m = /^Sous-flux (.*)$/.exec(s); if (m) return 'Subflow ' + m[1];
+  return s;
+}
+var STATIC = [
+  ['sidebar', 'aria-label', 'Navigation de la documentation'], ['brand', 'title', 'Accueil de la documentation'], ['brand-sub', 'text', 'Documentation technique'],
+  ['search', 'placeholder', 'Rechercher (touche /)'], ['search', 'aria-label', 'Rechercher dans la documentation'], ['search-clear', 'aria-label', 'Effacer la recherche'],
+  ['about-link', 'text', 'À propos'], ['menu-btn', 'aria-label', 'Ouvrir la navigation'], ['back-btn', 'aria-label', 'Page précédente'], ['back-btn', 'title', 'Précédent'],
+  ['fwd-btn', 'aria-label', 'Page suivante'], ['fwd-btn', 'title', 'Suivant'], ['expand-btn', 'title', 'Tout déplier / replier'], ['expand-btn', 'aria-label', 'Tout déplier ou replier'],
+  ['open-btn', 'title', 'Ouvrir la page dans un nouvel onglet'], ['open-btn', 'aria-label', 'Ouvrir dans un nouvel onglet'], ['theme-btn', 'title', 'Thème clair / sombre'],
+  ['theme-btn', 'aria-label', 'Changer de thème'], ['dl-btn', 'title', 'Télécharger la documentation (ZIP)'], ['dl-btn', 'aria-label', 'Télécharger la documentation (ZIP)'], ['frame', 'title', 'Page de documentation']
+];
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  STATIC.forEach(function (x) { var el = document.getElementById(x[0]); if (!el) return; if (x[1] === 'text') el.textContent = T(x[2]); else el.setAttribute(x[1], T(x[2])); });
+  var b = document.getElementById('lang-btn');
+  if (b) { b.textContent = LANG === 'en' ? 'FR' : 'EN'; var lbl = LANG === 'en' ? 'Passer en français' : 'Switch to English'; b.title = lbl; b.setAttribute('aria-label', lbl); }
+}
 
 /* ============================================================
    1. EXTRACTION (utilisée par la version web ; le script Python
@@ -310,7 +384,7 @@ function buildModel(raw) {
     list.forEach(function (f) { var s = stem(f).toLowerCase(); var ext = f.split('.').pop().toLowerCase(); if (!byStem[s] || ext === 'svg') byStem[s] = f; });
     return Object.keys(byStem).sort(natural).map(function (s) { return byStem[s]; });
   }
-  function diagramLabel(f) { var s = stem(f).toLowerCase(); if (DIAGRAM_LABELS[s]) return DIAGRAM_LABELS[s]; var m = /^desktopflow-subflow-(.+)-detailed$/.exec(stem(f)); if (m) return 'Sous-flux ' + m[1]; m = /^sitemap-/.exec(s); if (m) return 'Plan du site'; return stem(f).replace(/[-_]+/g, ' '); }
+  function diagramLabel(f) { var s = stem(f).toLowerCase(); if (DIAGRAM_LABELS[s]) return T(DIAGRAM_LABELS[s]); var m = /^desktopflow-subflow-(.+)-detailed$/.exec(stem(f)); if (m) return T('Sous-flux ' + m[1]); m = /^sitemap-/.exec(s); if (m) return T('Plan du site'); return stem(f).replace(/[-_]+/g, ' '); }
 
   // --- Solution ---
   var sol = files.filter(function (f) { return !/\//.test(f) && /^solution-.*\.html?$/i.test(f); })[0];
@@ -318,20 +392,20 @@ function buildModel(raw) {
   var solChildren = [];
   if (sol) {
     var hs = (pages[sol] && pages[sol].h) || [];
-    solChildren.push(leaf('Vue d\'ensemble', sol, { icon: 'home' }));
+    solChildren.push(leaf(T("Vue d'ensemble"), sol, { icon: 'home' }));
     var sec = hs.filter(function (h) { return h[0] <= 3 && h[1] && !/^(table-|envvar-|optionset-|role-|setting-|formula-table-|dep-)/.test(h[1]); });
     sec.forEach(function (h) { solChildren.push(leaf(h[2], sol + '#' + h[1])); });
     var envs = hs.filter(function (h) { return /^envvar-/.test(h[1]); });
-    if (envs.length) solChildren.push(group("Variables d'environnement", envs.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
+    if (envs.length) solChildren.push(group(T("Variables d'environnement"), envs.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
     var roles = hs.filter(function (h) { return /^role-/.test(h[1]); });
-    if (roles.length) solChildren.push(group('Rôles de sécurité', roles.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
+    if (roles.length) solChildren.push(group(T('Rôles de sécurité'), roles.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
     var opts = hs.filter(function (h) { return /^optionset-/.test(h[1]); });
-    if (opts.length) solChildren.push(group('Choix (option sets)', opts.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
+    if (opts.length) solChildren.push(group(T('Choix (option sets)'), opts.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
     var sets = hs.filter(function (h) { return /^setting-/.test(h[1]); });
-    if (sets.length) solChildren.push(group('Définitions de paramètres', sets.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
+    if (sets.length) solChildren.push(group(T('Définitions de paramètres'), sets.map(function (h) { return leaf(h[2], sol + '#' + h[1]); })));
   }
   var rootDiagrams = preferSvg(files.filter(function (f) { return !/\//.test(f) && /^(solution-components|dataverse)\.(svg|png)$/i.test(f); }));
-  if (rootDiagrams.length) solChildren.push(group('Diagrammes', rootDiagrams.map(function (f) { return leaf(diagramLabel(f), f, { icon: 'img' }); })));
+  if (rootDiagrams.length) solChildren.push(group(T('Diagrammes'), rootDiagrams.map(function (f) { return leaf(diagramLabel(f), f, { icon: 'img' }); })));
   if (solChildren.length) sections.push({ label: 'Solution', nodes: [group(solutionTitle || 'Solution', solChildren, { open: true, dot: ['#3b4fd8', 'S'] })] });
 
   // --- Composants (*Doc) ---
@@ -356,12 +430,12 @@ function buildModel(raw) {
       var s = stem(f), p = s.split('-')[0].toLowerCase();
       if (p === 'screen') screens.push(leaf(strip(s, 'screen-'), f));
       else if (p === 'datasource') dss.push(leaf(strip(s, 'datasource-'), f, { ds: true }));
-      else if (PAGE_LABELS[p]) kids.push(leaf(PAGE_LABELS[p], f, { order: PAGE_ORDER.indexOf(p) }));
+      else if (PAGE_LABELS[p]) kids.push(leaf(T(PAGE_LABELS[p]), f, { order: PAGE_ORDER.indexOf(p) }));
       else other.push(leaf(title(f), f));
     });
     kids.sort(function (a, b) { return a.order - b.order; });
-    if (screens.length) kids.push(group('Écrans', screens.sort(function (a, b) { return natural(a.label, b.label); })));
-    if (dss.length) kids.push(group('Sources de données', dss.sort(function (a, b) { return natural(a.label, b.label); })));
+    if (screens.length) kids.push(group(T('Écrans'), screens.sort(function (a, b) { return natural(a.label, b.label); })));
+    if (dss.length) kids.push(group(T('Sources de données'), dss.sort(function (a, b) { return natural(a.label, b.label); })));
     other.sort(function (a, b) { return natural(a.label, b.label); }).forEach(function (n) { kids.push(n); });
     // Sous-dossiers (actions/, Topics/, Knowledge/…)
     var subs = {};
@@ -369,10 +443,10 @@ function buildModel(raw) {
     Object.keys(subs).sort(natural).forEach(function (sub) {
       var items = subs[sub].map(function (f) { return leaf(sub.toLowerCase() === 'actions' ? stem(f).replace(/_/g, ' ') : (title(f) || stem(f)), f); });
       items.sort(function (a, b) { return /^trigger$/i.test(a.label) ? -1 : /^trigger$/i.test(b.label) ? 1 : natural(a.label, b.label); });
-      kids.push(group(SUBFOLDER_LABELS[sub.toLowerCase()] || sub, items));
+      kids.push(group(T(SUBFOLDER_LABELS[sub.toLowerCase()]) || sub, items));
     });
     var diags = preferSvg(list.filter(function (f) { return /\.(svg|png)$/i.test(f) && dirOf(f).indexOf(folder) === 0 && !/\/resources\//i.test('/' + f.slice(folder.length + 1)) && (dirOf(f) === folder || /\/Topics$/i.test(dirOf(f))) && !/32\.(png|svg)$/i.test(f); }));
-    if (diags.length) kids.push(group('Diagrammes', diags.map(function (f) { return leaf(diagramLabel(f), f, { icon: 'img' }); })));
+    if (diags.length) kids.push(group(T('Diagrammes'), diags.map(function (f) { return leaf(diagramLabel(f), f, { icon: 'img' }); })));
     var node = group(name, kids, { dot: [kind.c, kind.a], kind: kind.key });
     node.count = undefined;
     (byKind[kind.key] = byKind[kind.key] || { kind: kind, nodes: [] }).nodes.push(node);
@@ -409,21 +483,21 @@ function buildModel(raw) {
   var dsNodes = catNames.map(function (cat) {
     var c = cats[cat], kids = [];
     function items(list) { return list.sort(function (a, b) { return natural(a.label, b.label); }).map(function (i) { return { label: i.label + (i.sub ? ' · ' + i.sub : ''), file: i.file, search: i.label + ' ' + i.sub }; }); }
-    if (c.apps.length) kids.push(group('Dans les applications', items(c.apps)));
-    if (c.flows.length) kids.push(group('Dans les flux', items(c.flows)));
-    if (c.other.length) kids.push(group('Dans les agents', items(c.other)));
+    if (c.apps.length) kids.push(group(T('Dans les applications'), items(c.apps)));
+    if (c.flows.length) kids.push(group(T('Dans les flux'), items(c.flows)));
+    if (c.other.length) kids.push(group(T('Dans les agents'), items(c.other)));
     var total = c.apps.length + c.flows.length + c.other.length;
     stats.ds[cat] = total;
-    var n = kids.length === 1 ? group(cat, kids[0].children) : group(cat, kids);
+    var n = kids.length === 1 ? group(T(cat), kids[0].children) : group(T(cat), kids);
     n.count = total; n.dot = [CAT_COLORS[cat] || color(cat), initials(cat)]; n.cat = cat;
     return n;
   });
-  if (dsNodes.length) sections.push({ label: 'Sources de données & connecteurs', nodes: dsNodes, id: 'ds' });
+  if (dsNodes.length) sections.push({ label: T('Sources de données & connecteurs'), nodes: dsNodes, id: 'ds' });
 
   KINDS.concat(Object.keys(byKind).filter(function (k) { return !KINDS.some(function (x) { return x.key === k; }); }).map(function (k) { return byKind[k].kind; }))
     .forEach(function (k) {
       var g = byKind[k.key]; if (!g) return;
-      sections.push({ label: k.label, nodes: g.nodes.sort(function (a, b) { return natural(a.label, b.label); }), id: k.key });
+      sections.push({ label: T(k.label), nodes: g.nodes.sort(function (a, b) { return natural(a.label, b.label); }), id: k.key });
     });
 
   // --- Dataverse ---
@@ -434,21 +508,21 @@ function buildModel(raw) {
     if (tables.length) dvKids.push(group('Tables', tables.map(function (h) { return leaf(h[2].replace(/^Table\s+/i, ''), sol + '#' + h[1], { search: h[2] }); }).sort(function (a, b) { return natural(a.label, b.label); })));
   }
   var forms = preferSvg(files.filter(function (f) { return /^Dataverse\/[^/]+\.(svg|png)$/i.test(f); }));
-  if (forms.length) dvKids.push(group('Formulaires (maquettes)', forms.map(function (f) { return leaf(stem(f).replace(/[-_]+/g, ' '), f, { icon: 'img' }); })));
+  if (forms.length) dvKids.push(group(T('Formulaires (maquettes)'), forms.map(function (f) { return leaf(stem(f).replace(/[-_]+/g, ' '), f, { icon: 'img' }); })));
   var dvHtml = files.filter(function (f) { return /^Dataverse\/.+\.html?$/i.test(f); });
   if (dvHtml.length) dvKids.push(group('Pages', dvHtml.map(function (f) { return leaf(title(f), f); })));
   if (dvKids.length) sections.push({ label: 'Dataverse', nodes: dvKids, id: 'dataverse' });
 
   // --- Ressources web ---
   var wr = files.filter(function (f) { return (!/\//.test(f) && /^webresources-.*\.html?$/i.test(f)) || /^WebResources\/.+\.html?$/i.test(f); });
-  if (wr.length) sections.push({ label: 'Ressources web', nodes: wr.map(function (f) { return leaf(dirOf(f) ? title(f) : "Vue d'ensemble", f); }), id: 'wr' });
+  if (wr.length) sections.push({ label: T('Ressources web'), nodes: wr.map(function (f) { return leaf(dirOf(f) ? title(f) : T("Vue d'ensemble"), f); }), id: 'wr' });
 
   // --- Tout le reste : aucune page n'est omise ---
   var rest = files.filter(function (f) { return /\.html?$/i.test(f) && !used[f] && !/(^|\/)viewer\.html$/i.test(f); });
   if (rest.length) {
     var byDir = {};
-    rest.forEach(function (f) { (byDir[dirOf(f) || 'Racine'] = byDir[dirOf(f) || 'Racine'] || []).push(f); });
-    sections.push({ label: 'Autres pages', id: 'other', nodes: Object.keys(byDir).sort(natural).map(function (d) { return group(d, byDir[d].map(function (f) { return leaf(title(f), f); })); }) });
+    rest.forEach(function (f) { (byDir[dirOf(f) || T('Racine')] = byDir[dirOf(f) || T('Racine')] || []).push(f); });
+    sections.push({ label: T('Autres pages'), id: 'other', nodes: Object.keys(byDir).sort(natural).map(function (d) { return group(d, byDir[d].map(function (f) { return leaf(title(f), f); })); }) });
   }
   return { title: solutionTitle, sections: sections, stats: stats, sol: sol };
 }
@@ -458,7 +532,7 @@ function buildModel(raw) {
    ============================================================ */
 var $ = function (id) { return document.getElementById(id); };
 var tree = $('tree'), frame = $('frame'), panel = $('panel');
-var MODEL = null, RAW = null, FS = null; // FS : fichiers du ZIP (version web)
+var MODEL = null, RAW = null, FS = null, ROOT_NAME = 'Documentation'; // FS : fichiers du ZIP (version web)
 var nodeByFile = {}, current = null, hist = [], hi = -1, allOpen = false;
 var MODE = BOOT ? 'local' : 'web';
 
@@ -468,7 +542,7 @@ function renderTree() {
   tree.innerHTML = '';
   nodeByFile = {};
   var home = document.createElement('div');
-  home.appendChild(makeRow({ label: 'Accueil de la documentation', home: true, dot: ['#3b4fd8', '⌂'] }, 0, []));
+  home.appendChild(makeRow({ label: T('Accueil de la documentation'), home: true, dot: ['#3b4fd8', '⌂'] }, 0, []));
   tree.appendChild(home);
   MODEL.sections.forEach(function (sec) {
     var lab = document.createElement('div'); lab.className = 'section-label'; lab.textContent = sec.label; lab.id = 'sec-' + (sec.id || '');
@@ -694,7 +768,7 @@ function runSearch(q) {
   });
   hits.innerHTML = '';
   if (res.length) {
-    var lab = document.createElement('div'); lab.className = 'section-label'; lab.textContent = 'Dans le contenu des pages (' + (res.length >= 60 ? '60+' : res.length) + ')';
+    var lab = document.createElement('div'); lab.className = 'section-label'; lab.textContent = (LANG === 'en' ? 'In page content (' : 'Dans le contenu des pages (') + (res.length >= 60 ? '60+' : res.length) + ')';
     hits.appendChild(lab);
     res.forEach(function (r) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'hit';
@@ -706,7 +780,7 @@ function runSearch(q) {
     });
   }
   hits.style.display = res.length ? '' : 'none';
-  if (!any && !res.length) { hits.style.display = ''; hits.innerHTML = '<div class="empty">Aucun résultat pour « ' + esc(q) + ' ».</div>'; }
+  if (!any && !res.length) { hits.style.display = ''; hits.innerHTML = '<div class="empty">' + (LANG === 'en' ? 'No results for “' + esc(q) + '”.' : 'Aucun résultat pour « ' + esc(q) + ' ».') + '</div>'; }
 }
 search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { runSearch(search.value); }, 90); });
 $('search-clear').onclick = function () { search.value = ''; runSearch(''); search.focus(); };
@@ -738,33 +812,44 @@ function showHome(push) {
   frame.style.display = 'none'; panel.style.display = 'block';
   current = null;
   setActive(tree.querySelector('.row'));
-  setCrumbs(['Accueil']);
-  document.title = (MODEL.title || 'Documentation') + ' — Documentation technique';
+  setCrumbs([T('Accueil')]);
+  document.title = (MODEL.title || 'Documentation') + ' — ' + T('Documentation technique');
   if (push) { hist.splice(hi + 1); hist.push(':home'); hi = hist.length - 1; }
   try { history.replaceState(null, '', '#'); } catch (e) {}
   navButtons();
   var s = MODEL.stats, html = '<div class="panel-inner">';
   html += '<h1>' + esc(MODEL.title || 'Documentation') + '</h1>';
-  html += '<p class="lead">Documentation technique générée par PowerDocu, classée automatiquement. ' + s.pages + ' pages, aucune omise : utilisez l\'arborescence ou la recherche (touche <b>/</b>).</p>';
-  if (MODEL.sol) html += '<p><button class="btn" id="open-sol" type="button">Ouvrir la vue d\'ensemble de la solution</button></p>';
-  html += '<h2>Composants</h2><div class="cards">';
+  html += '<p class="lead">' + (LANG === 'en'
+    ? 'Technical documentation generated by PowerDocu and organised automatically. ' + s.pages + ' pages, none left out: use the tree or search (<b>/</b> key).'
+    : 'Documentation technique générée par PowerDocu, classée automatiquement. ' + s.pages + ' pages, aucune omise : utilisez l\'arborescence ou la recherche (touche <b>/</b>).') + '</p>';
+  if (MODEL.sol || MODE === 'web') {
+    html += '<p class="actions">';
+    if (MODEL.sol) html += '<button class="btn" id="open-sol" type="button">' + esc(T("Ouvrir la vue d'ensemble de la solution")) + '</button>';
+    if (MODE === 'web') html += '<button class="btn ghost" id="dl-home" type="button">' + esc(T('Télécharger la documentation (ZIP)')) + '</button>';
+    html += '</p>';
+    if (MODE === 'web') html += '<p class="hint">' + (LANG === 'en'
+      ? 'The ZIP contains every restyled page and a <b>viewer.html</b> file: unzip it and double-click viewer.html to browse offline, or share the folder.'
+      : 'Le ZIP contient toutes les pages restylées et un fichier <b>viewer.html</b> : décompressez-le et double-cliquez sur viewer.html pour consulter la documentation hors ligne, ou partagez le dossier.') + '</p>';
+  }
+  html += '<h2>' + T('Composants') + '</h2><div class="cards">';
   MODEL.sections.forEach(function (sec) {
     if (!sec.id || sec.id === 'ds' || sec.id === 'other') return;
     var n = sec.id === 'dataverse' ? (s.tables || sec.nodes.reduce(function (a, x) { return a + (x.count || 0); }, 0)) : sec.nodes.length;
-    html += '<button type="button" class="card" data-sec="' + esc(sec.id) + '"><b>' + n + '</b><span>' + esc(sec.id === 'dataverse' && s.tables ? 'Tables Dataverse' : sec.label) + '</span></button>';
+    html += '<button type="button" class="card" data-sec="' + esc(sec.id) + '"><b>' + n + '</b><span>' + esc(sec.id === 'dataverse' && s.tables ? T('Tables Dataverse') : sec.label) + '</span></button>';
   });
   html += '</div>';
   var cats = Object.keys(s.ds);
   if (cats.length) {
-    html += '<h2>Sources de données et connecteurs</h2><div class="chips">';
+    html += '<h2>' + T('Sources de données et connecteurs') + '</h2><div class="chips">';
     cats.sort(function (a, b) { return s.ds[b] - s.ds[a]; }).forEach(function (c) {
-      html += '<button type="button" class="chip" data-cat="' + esc(c) + '"><span class="dot" style="background:' + (CAT_COLORS[c] || color(c)) + '">' + esc(initials(c)) + '</span>' + esc(c) + ' <em>' + s.ds[c] + '</em></button>';
+      html += '<button type="button" class="chip" data-cat="' + esc(c) + '"><span class="dot" style="background:' + (CAT_COLORS[c] || color(c)) + '">' + esc(initials(c)) + '</span>' + esc(T(c)) + ' <em>' + s.ds[c] + '</em></button>';
     });
     html += '</div>';
   }
   html += '</div>';
   panel.innerHTML = html;
   var ob = $('open-sol'); if (ob) ob.onclick = function () { go(MODEL.sol); };
+  var db = $('dl-home'); if (db) db.onclick = function () { downloadDoc(db); };
   panel.querySelectorAll('[data-sec]').forEach(function (b) { b.onclick = function () { focusSection(b.getAttribute('data-sec')); }; });
   panel.querySelectorAll('[data-cat]').forEach(function (b) { b.onclick = function () { focusCat(b.getAttribute('data-cat')); }; });
 }
@@ -792,19 +877,104 @@ function start(raw) {
   $('brand-mark').textContent = initials(MODEL.title || 'PD');
   $('foot-info').textContent = MODEL.stats.pages + ' pages · v2.0.0';
   renderTree();
+  $('dl-btn').hidden = MODE !== 'web';
   var h = location.hash.replace(/^#\/?/, '');
   if (h) { var p = decodeSafe(h); if (nodeByFile[p] || nodeByFile[p.split('#')[0]] || (FS && FS[p.split('#')[0]])) { go(p); return; } }
   showHome(true);
 }
 function showError(e) { var st = $('status'); if (st) { st.className = 'status error'; st.textContent = String(e && e.message || e); } else alert(e && e.message || e); }
 
+function switchLang() {
+  LANG = LANG === 'en' ? 'fr' : 'en';
+  try { localStorage.setItem('pdv-lang', LANG); } catch (e) {}
+  applyStatic();
+  if (MODEL) {
+    var keep = current, q = search.value;
+    MODEL = buildModel(RAW);
+    renderTree();
+    if (keep) sync(keep, false); else showHome(false);
+    if (q) runSearch(q);
+  } else webLanding();
+}
+$('lang-btn').onclick = switchLang;
+$('dl-btn').onclick = function () { downloadDoc($('dl-btn')); };
+
+/* ---------- Version web : téléchargement de la documentation prête à l'emploi ---------- */
+var PDV_START = '<!--pdv:start-->', PDV_END = '<!--pdv:end-->';
+function injectPage(rel, text) {
+  var up = new Array(rel.split('/').length).join('../');
+  var block = PDV_START + '<link rel="stylesheet" href="' + up + '_viewer/pdv-theme.css"><script src="' + up + '_viewer/pdv-page.js"><\/script>' + PDV_END + '\n';
+  text = text.replace(/<style id="__viewer_embed__">[\s\S]*?<\/style>\s*<script id="__viewer_embed_js__">[\s\S]*?<\/script>\s*/g, '')
+             .split(PDV_START).map(function (part, i) { return i === 0 ? part : part.slice(part.indexOf(PDV_END) + PDV_END.length).replace(/^\s+/, ''); }).join('');
+  var i = text.toLowerCase().indexOf('</head>');
+  return i === -1 ? text : text.slice(0, i) + block + text.slice(i);
+}
+function viewerSource() {
+  return fetch(location.href.split('#')[0].split('?')[0], { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error('viewer'); return r.text(); });
+}
+function downloadDoc(btn) {
+  if (!FS || !RAW) return;
+  var label = btn && btn.textContent;
+  if (btn) { btn.disabled = true; if (btn.id === 'dl-home') btn.textContent = T('Préparation du ZIP…'); }
+  var zip = new JSZip(), dir = zip.folder(ROOT_NAME);
+  var names = Object.keys(FS).filter(function (f) { return !/(^|\/)viewer\.html$/i.test(f) && !/^_viewer\//.test(f); });
+  Promise.all(names.map(function (f) {
+    if (/\.html?$/i.test(f)) return FS[f].async('string').then(function (t) { dir.file(f, injectPage(f, t.replace(/^\uFEFF/, ''))); });
+    return FS[f].async('uint8array').then(function (b) { dir.file(f, b); });
+  })).then(function () {
+    dir.file('_viewer/pdv-theme.css', THEME_CSS);
+    dir.file('_viewer/pdv-page.js', PAGE_JS);
+    return viewerSource();
+  }).then(function (src) {
+    var boot = JSON.stringify({ title: RAW.title, files: names.slice().sort(), pages: RAW.pages, generator: 'PowerDocu Viewer v2.0.0 (web)' }).replace(/<\//g, '<\\/');
+    var title = esc(RAW.title || 'Documentation') + ' — ' + T('Documentation technique');
+    var out = src
+      .replace(/var THEME_CSS = .*;\n/, function () { return 'var THEME_CSS = null;\n'; })
+      .replace(/var PAGE_JS = .*;\n/, function () { return 'var PAGE_JS = null;\n'; })
+      .replace(/var JSZIP_SRC = .*;\n/, function () { return 'var JSZIP_SRC = "";\n'; })
+      .replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex">')
+      .replace(/<title>[\s\S]*?<\/title>/, function () { return '<title>' + title + '</title>'; })
+      .replace('var BOOT = null;', function () { return 'var BOOT = ' + boot + ';'; });
+    dir.file('viewer.html', out);
+    dir.file(LANG === 'en' ? 'README.txt' : 'LISEZMOI.txt', LANG === 'en'
+      ? 'Double-click viewer.html to browse the documentation (keep it in this folder).\r\nGenerated with PowerDocu Viewer - https://elhadj-diallo.pages.dev/outils/powerdocu/\r\n'
+      : 'Double-cliquez sur viewer.html pour consulter la documentation (gardez-le dans ce dossier).\r\nGénéré avec PowerDocu Viewer - https://elhadj-diallo.pages.dev/outils/powerdocu/\r\n');
+    return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+  }).then(function (blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = ROOT_NAME.replace(/[\\/:*?"<>|]+/g, '_') + ' - documentation.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }).catch(function (e) {
+    alert((LANG === 'en' ? 'Download failed: ' : 'Échec du téléchargement : ') + (e && e.message || e));
+  }).then(function () { if (btn) { btn.disabled = false; if (btn.id === 'dl-home') btn.textContent = label; } });
+}
+applyStatic();
 if (MODE === 'local') start(BOOT);
 else webLanding();
 
 function webLanding() {
-  setCrumbs(['Bienvenue']);
-  tree.innerHTML = '<div class="empty">Déposez un export PowerDocu pour afficher sa documentation ici.</div>';
+  setCrumbs([T('Bienvenue')]);
   panel.style.display = 'block';
+  if (LANG === 'en') {
+    tree.innerHTML = '<div class="empty">Drop a PowerDocu export to display its documentation here.</div>';
+    panel.innerHTML = '<div class="panel-inner">' +
+    '<h1>PowerDocu Viewer</h1>' +
+    '<p class="lead">Turn a <a href="https://github.com/modery/PowerDocu" target="_blank" rel="noopener">PowerDocu</a> export into navigable documentation: organised tree, data sources by category, search and light or dark theme.</p>' +
+    '<div class="drop" id="drop"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
+    '<h2>Drop your export ZIP here</h2><p>or choose the file on your computer</p>' +
+    '<label class="btn" for="file">Choose a ZIP file</label><input id="file" type="file" accept=".zip,application/zip" hidden>' +
+    '<div class="progress" id="progress"><div></div></div><div class="status" id="status" role="status" aria-live="polite"></div></div>' +
+    '<div class="note"><span aria-hidden="true">🔒</span><span>The file is read <b>only in your browser</b>: nothing is uploaded. You can use it for confidential documentation.</span></div>' +
+    '<h2>How to use it</h2><ol class="steps">' +
+    '<li><b>Generate the documentation</b>In PowerDocu, document your solution in <strong>HTML</strong> format.</li>' +
+    '<li><b>Compress the folder</b>Right-click the “Solution …” folder › Compress to ZIP.</li>' +
+    '<li><b>Drop the ZIP</b>Drag it above or click “Choose a ZIP file”.</li>' +
+    '<li><b>Browse</b>Tree on the left, search with the / key, click a diagram to zoom.</li></ol>' +
+    '</div>';
+  } else {
+  tree.innerHTML = '<div class="empty">Déposez un export PowerDocu pour afficher sa documentation ici.</div>';
   panel.innerHTML = '<div class="panel-inner">' +
     '<h1>PowerDocu Viewer</h1>' +
     '<p class="lead">Transformez un export <a href="https://github.com/modery/PowerDocu" target="_blank" rel="noopener">PowerDocu</a> en documentation navigable : arborescence classée, sources de données par catégorie, recherche et thème clair ou sombre.</p>' +
@@ -819,17 +989,37 @@ function webLanding() {
     '<li><b>Déposer le ZIP</b>Glissez-le ci-dessus ou cliquez sur « Choisir un fichier ZIP ».</li>' +
     '<li><b>Naviguer</b>Arborescence à gauche, recherche avec la touche /, clic sur un diagramme pour zoomer.</li></ol>' +
     '</div>';
+  }
   var drop = $('drop');
   ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
   ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
   drop.addEventListener('drop', function (e) { var f = e.dataTransfer.files[0]; if (f) loadZip(f); });
   $('file').addEventListener('change', function () { if (this.files[0]) loadZip(this.files[0]); });
 }
-function loadScript(src) { return new Promise(function (ok, ko) { if (window.JSZip) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('Impossible de charger le lecteur de ZIP.')); }; document.head.appendChild(s); }); }
+function loadScript(src) { return new Promise(function (ok, ko) { if (window.JSZip) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error(T('Impossible de charger le lecteur de ZIP.'))); }; document.head.appendChild(s); }); }
 function progress(p, msg) { var b = $('progress'); if (b) { b.style.display = 'block'; b.firstChild.style.width = Math.round(p * 100) + '%'; } var st = $('status'); if (st) { st.className = 'status'; st.textContent = msg; } }
+function diagnoseZip(all) {
+  var en = LANG === 'en';
+  var names = all.map(function (k) { return k.split('/').pop().toLowerCase(); });
+  var has = function (re) { return names.some(function (n) { return re.test(n); }); };
+  if (has(/^(solution|customizations)\.xml$/))
+    return en ? 'This ZIP is the Power Platform solution export (solution.xml, customizations.xml), not the documentation. Open it in PowerDocu first, generate the documentation in HTML format, then compress the output folder and drop that ZIP.'
+              : "Ce ZIP est l'export de la solution Power Platform (solution.xml, customizations.xml), pas la documentation. Ouvrez-le d'abord dans PowerDocu, générez la documentation au format HTML, puis compressez le dossier produit et déposez ce ZIP-là.";
+  if (has(/\.msapp$/)) return en ? 'This ZIP contains an app (.msapp), not the documentation. Run it through PowerDocu first (HTML format), then drop the compressed output folder.'
+                                  : "Ce ZIP contient une application (.msapp), pas la documentation. Passez-la d'abord dans PowerDocu (format HTML), puis déposez le dossier produit compressé en ZIP.";
+  if (has(/\.docx$/)) return en ? 'This documentation was generated as Word (.docx). Run PowerDocu again with the HTML format, then drop the compressed output folder.'
+                                 : 'Cette documentation a été générée au format Word (.docx). Relancez PowerDocu en choisissant le format HTML, puis déposez le dossier produit compressé en ZIP.';
+  if (has(/\.md$/)) return en ? 'This documentation was generated as Markdown (.md). Run PowerDocu again with the HTML format, then drop the compressed output folder.'
+                               : 'Cette documentation a été générée au format Markdown (.md). Relancez PowerDocu en choisissant le format HTML, puis déposez le dossier produit compressé en ZIP.';
+  if (has(/\.zip$/)) return en ? 'This ZIP contains another ZIP. Unzip it and drop the PowerDocu documentation ZIP directly.'
+                                : 'Ce ZIP contient un autre ZIP. Décompressez-le et déposez directement le ZIP de la documentation PowerDocu.';
+  var sample = all.slice(0, 6).join(', ') || (en ? 'empty ZIP' : 'ZIP vide');
+  return (en ? 'No HTML page found in this ZIP. Check that the PowerDocu documentation was generated in HTML format. Content read: '
+             : 'Aucune page HTML trouvée dans ce ZIP. Vérifiez que la documentation PowerDocu a été générée au format HTML. Contenu lu : ') + sample + (all.length > 6 ? '…' : '');
+}
 function loadZip(file) {
-  if (!/\.zip$/i.test(file.name)) { showError('Choisissez un fichier .zip.'); return; }
-  progress(0.02, 'Ouverture de ' + file.name + '…');
+  if (!/\.zip$/i.test(file.name)) { showError(T('Choisissez un fichier .zip.')); return; }
+  progress(0.02, (LANG === 'en' ? 'Opening ' : 'Ouverture de ') + file.name + '…');
   loadScript(JSZIP_SRC).then(function () { return JSZip.loadAsync(file); }).then(function (zip) {
     var all = Object.keys(zip.files).filter(function (k) { return !zip.files[k].dir && !/(^|\/)(__MACOSX|\.DS_Store)/.test(k); });
     // Trouve la racine de l'export (dossier contenant solution-*.html ou des dossiers *Doc).
@@ -838,12 +1028,20 @@ function loadZip(file) {
       var parts = k.split('/');
       for (var i = 0; i < parts.length; i++) {
         var d = parts.slice(0, i).join('/'), name = parts[i];
-        if ((i === parts.length - 1 && /^solution-.*\.html?$/i.test(name)) || (i < parts.length - 1 && /^[A-Za-z]+Doc /.test(name))) { roots[d] = 1; break; }
+        if ((i === parts.length - 1 && /^solution-.*\.html?$/i.test(name)) || (i < parts.length - 1 && /^[A-Za-z]+Doc[ _]/i.test(name))) { roots[d] = 1; break; }
       }
     });
     var candidates = Object.keys(roots).sort(function (a, b) { return a.split('/').length - b.split('/').length || a.length - b.length; });
-    if (!candidates.length) throw new Error('Ce ZIP ne ressemble pas à un export PowerDocu (aucun fichier solution-*.html ni dossier AppDoc / FlowDoc…). Vérifiez que la documentation a été générée au format HTML.');
+    if (!candidates.length) {
+      // Pas de repère PowerDocu : on accepte tout export contenant des pages HTML (dossier le moins profond).
+      var htmlDirs = all.filter(function (k) { return /\.html?$/i.test(k) && !/(^|\/)viewer\.html$/i.test(k); })
+        .map(function (k) { return k.split('/').slice(0, -1).join('/'); })
+        .sort(function (a, b) { return (a ? a.split('/').length : 0) - (b ? b.split('/').length : 0); });
+      if (htmlDirs.length) candidates = [htmlDirs[0]];
+    }
+    if (!candidates.length) throw new Error(diagnoseZip(all));
     var root = candidates[0], pre = root ? root + '/' : '';
+    ROOT_NAME = (root.split('/').pop() || file.name.replace(/\.zip$/i, '')).trim() || 'Documentation';
     FS = {};
     all.forEach(function (k) { if (k.indexOf(pre) === 0) FS[k.slice(pre.length)] = zip.files[k]; });
     var files = Object.keys(FS);
@@ -854,14 +1052,14 @@ function loadZip(file) {
       return p.then(function () {
         return FS[f].async('string').then(function (t) {
           raw.pages[f] = extractPage(f, t);
-          if (++done % 25 === 0) progress(0.05 + 0.9 * done / htmls.length, 'Analyse des pages : ' + done + ' / ' + htmls.length);
+          if (++done % 25 === 0) progress(0.05 + 0.9 * done / htmls.length, (LANG === 'en' ? 'Reading pages: ' : 'Analyse des pages : ') + done + ' / ' + htmls.length);
         });
       });
     }, Promise.resolve()).then(function () {
       var sol = files.filter(function (f) { return !/\//.test(f) && /^solution-.*\.html?$/i.test(f); })[0];
       var t = sol && raw.pages[sol] && raw.pages[sol].t;
       raw.title = (t ? t.replace(/^Solution\s*[-:]\s*/i, '') : '') || (root.split('/').pop() || file.name.replace(/\.zip$/i, '')).replace(/^Solution\s+/i, '').replace(/[_\s]+\d+(?:[._]\d+)+\s*$/, '');
-      progress(1, 'Terminé : ' + htmls.length + ' pages.');
+      progress(1, (LANG === 'en' ? 'Done: ' : 'Terminé : ') + htmls.length + ' pages.');
       start(raw);
     });
   }).catch(showError);

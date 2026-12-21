@@ -64,7 +64,7 @@ def log(msg: str, level: str = "info") -> None:
 # ---------------------------------------------------------------------------
 # Localisation de l'export
 # ---------------------------------------------------------------------------
-MARKER_DIR = re.compile(r"^[A-Za-z]+Doc ")
+MARKER_DIR = re.compile(r"^[A-Za-z]+Doc[ _]", re.I)
 
 
 def has_powerdocu_content(folder: Path) -> bool:
@@ -78,7 +78,7 @@ def has_powerdocu_content(folder: Path) -> bool:
     return False
 
 
-def find_root(folder: Path, depth: int = 3) -> Path | None:
+def find_root(folder: Path, depth: int = 5) -> Path | None:
     """Cherche le dossier racine de l'export (jusqu'à 3 niveaux de profondeur)."""
     if has_powerdocu_content(folder):
         return folder
@@ -89,6 +89,27 @@ def find_root(folder: Path, depth: int = 3) -> Path | None:
         if found:
             return found
     return None
+
+
+def find_html_root(base: Path) -> Path | None:
+    """Repli : dossier le moins profond contenant des pages HTML."""
+    dirs = sorted({p.parent for p in base.rglob("*.htm*") if p.name.lower() != "viewer.html" and "__MACOSX" not in p.parts},
+                  key=lambda d: len(d.parts))
+    return dirs[0] if dirs else None
+
+
+def diagnose(base: Path) -> str:
+    names = {p.name.lower() for p in base.rglob("*") if p.is_file()}
+    if names & {"solution.xml", "customizations.xml"}:
+        return ("Ceci est l'export de la solution Power Platform, pas la documentation. "
+                "Passez-le d'abord dans PowerDocu (format HTML), puis relancez sur le dossier produit.")
+    if any(n.endswith(".msapp") for n in names):
+        return "Ceci contient une application (.msapp). Passez-la d'abord dans PowerDocu au format HTML."
+    if any(n.endswith(".docx") for n in names):
+        return "Documentation au format Word (.docx) : relancez PowerDocu en choisissant le format HTML."
+    if any(n.endswith(".md") for n in names):
+        return "Documentation au format Markdown (.md) : relancez PowerDocu en choisissant le format HTML."
+    return "Aucune page HTML trouvée : vérifiez que la documentation PowerDocu a été générée au format HTML."
 
 
 def extract_zip(zip_path: Path) -> Path:
@@ -204,11 +225,9 @@ def process(input_path: Path, open_after: bool = False) -> int:
         log("Type d'entrée non pris en charge (ZIP ou dossier attendu).", "err")
         return 2
 
-    root = find_root(base)
+    root = find_root(base) or find_html_root(base)
     if not root:
-        log("Ce dossier ne ressemble pas à un export PowerDocu.", "err")
-        log("Attendu : un fichier 'solution-*.html' ou des dossiers 'AppDoc …', 'FlowDoc …'.", "err")
-        log("Vérifiez que la documentation a été générée au format HTML.", "err")
+        log(diagnose(base), "err")
         return 3
     log(f"Dossier de l'export : {root}", "info")
 

@@ -25,6 +25,8 @@ const t = {
       ['Rien n’est omis', 'Les pages qui n’entrent dans aucune catégorie restent accessibles sous « Autres pages ».'],
       ['Recherche', 'Dans l’arborescence et dans les titres de toutes les pages, avec la touche /.'],
       ['Navigation fluide', 'Diagrammes zoomables, liens internes conservés, fil d’Ariane, précédent / suivant, affichage mobile.'],
+      ['Documentation à télécharger', 'Depuis la version en ligne, récupérez un ZIP prêt à partager : pages restylées et viewer hors ligne.'],
+      ['Français / anglais', 'Interface, arborescence et catégories disponibles dans les deux langues, en un clic.'],
     ],
     howTitle: 'Mode opératoire',
     onlineTitle: 'Option 1 — En ligne, sans installation',
@@ -33,6 +35,7 @@ const t = {
       'Compressez le dossier de l’export en ZIP (clic droit › Compresser).',
       'Ouvrez l’outil en ligne et déposez le ZIP.',
       'Naviguez avec l’arborescence, la recherche (touche /) et le zoom sur les diagrammes.',
+      'Cliquez sur « Télécharger la documentation (ZIP) » pour récupérer la version restylée, consultable hors ligne via viewer.html.',
     ],
     localTitle: 'Option 2 — Sur votre poste (Windows)',
     local: [
@@ -68,6 +71,8 @@ const t = {
       ['Nothing left out', 'Pages that fit no category stay available under “Other pages”.'],
       ['Search', 'Across the tree and the headings of every page, with the / key.'],
       ['Smooth navigation', 'Zoomable diagrams, internal links preserved, breadcrumb, back / forward, mobile layout.'],
+      ['Downloadable documentation', 'From the online version, get a ready-to-share ZIP: restyled pages and an offline viewer.'],
+      ['French / English', 'Interface, tree and categories available in both languages, in one click.'],
     ],
     howTitle: 'How to use it',
     onlineTitle: 'Option 1 — Online, nothing to install',
@@ -76,6 +81,7 @@ const t = {
       'Compress the export folder into a ZIP (right-click › Compress).',
       'Open the online tool and drop the ZIP.',
       'Browse with the tree, search (/ key) and diagram zoom.',
+      'Click “Download the documentation (ZIP)” to get the restyled version, viewable offline through viewer.html.',
     ],
     localTitle: 'Option 2 — On your computer (Windows)',
     local: [
@@ -111,6 +117,7 @@ function Steps({ items }: { items: string[] }) {
 export default function ToolsPage() {
   const { lang } = useLang()
   const x = t[lang]
+  const toolUrl = lang === 'en' ? `${TOOL_URL}?lang=en` : `${TOOL_URL}?lang=fr`
   useTitle(`${x.name} · ${x.title} · ${links.name}`)
 
   return (
@@ -121,7 +128,7 @@ export default function ToolsPage() {
           <h1 className="text-[38px] md:text-[50px] font-bold tracking-tight leading-[1.05]">{x.name}</h1>
           <p className="text-lg leading-relaxed text-muted">{x.lead}</p>
           <div className="flex flex-wrap gap-3 pt-1">
-            <a href={TOOL_URL} className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-6 h-12 rounded-xl font-semibold no-underline">
+            <a href={toolUrl} className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-6 h-12 rounded-xl font-semibold no-underline">
               {x.open} →
             </a>
             <a href={ZIP_URL} download className="inline-flex items-center gap-2 border border-line bg-surface hover:bg-surface-2 text-ink px-6 h-12 rounded-xl font-semibold no-underline">
@@ -139,7 +146,7 @@ export default function ToolsPage() {
             {x.privacy}
           </p>
         </div>
-        <a href={TOOL_URL} className="block rounded-2xl overflow-hidden border border-line bg-surface shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)]">
+        <a href={toolUrl} className="block rounded-2xl overflow-hidden border border-line bg-surface shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)]">
           <img src="/outils/apercu-powerdocu.jpg" alt={x.previewAlt} width={1440} height={900} className="w-full h-auto" loading="eager" />
         </a>
       </section>
@@ -162,7 +169,7 @@ export default function ToolsPage() {
           <div className="min-w-0 bg-surface border border-line rounded-2xl p-7 flex flex-col gap-5">
             <h3 className="text-lg font-bold">{x.onlineTitle}</h3>
             <Steps items={x.online} />
-            <a href={TOOL_URL} className="mt-auto font-semibold text-accent hover:text-accent-hover no-underline">{x.open} →</a>
+            <a href={toolUrl} className="mt-auto font-semibold text-accent hover:text-accent-hover no-underline">{x.open} →</a>
           </div>
           <div className="min-w-0 bg-surface border border-line rounded-2xl p-7 flex flex-col gap-5">
             <h3 className="text-lg font-bold">{x.localTitle}</h3>

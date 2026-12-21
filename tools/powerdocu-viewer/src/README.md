@@ -11,6 +11,8 @@ Transforme un export [PowerDocu](https://github.com/modery/PowerDocu) en documen
 - **Sources de données et connecteurs par catégorie**, détectés automatiquement : Dataverse (tables, choix, vues), SharePoint, Excel, Outlook, Office 365 Utilisateurs, Power Automate, Approbations, Teams, OneDrive, SQL Server… et tout autre connecteur trouvé dans l'export.
 - **Aucune page omise** : ce qui n'entre dans aucune catégorie apparaît sous « Autres pages ».
 - **Recherche** dans l'arborescence et dans les titres de toutes les pages (touche `/`).
+- **Documentation à télécharger** depuis la version en ligne : un ZIP avec les pages restylées et `viewer.html`, consultable hors ligne.
+- **Français / anglais** : bouton FR | EN dans la barre du haut.
 - **Diagrammes zoomables** (molette, glisser, touches + et -), liens partageables, boutons précédent / suivant, affichage mobile.
 
 ## Prérequis
