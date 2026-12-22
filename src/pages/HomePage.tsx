@@ -213,7 +213,7 @@ export default function HomePage() {
                 : 'Déposez l’export de la solution : applications, flux, tables Dataverse, diagrammes et contrôle qualité. Export Word, PDF ou HTML, pour toute la solution ou un seul flux. Rien n’est envoyé sur internet.'}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <a href={lang === 'en' ? '/outils/powerdocu/?lang=en' : '/outils/powerdocu/?lang=fr'} className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-6 h-12 rounded-xl font-semibold no-underline">
+              <a href={lang === 'en' ? '/outils/plano/?lang=en' : '/outils/plano/?lang=fr'} className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-6 h-12 rounded-xl font-semibold no-underline">
                 {lang === 'en' ? 'Document my solution' : 'Documenter ma solution'} →
               </a>
               <Link to="/ressources/documenter-solution-power-platform/" className="inline-flex items-center px-6 h-12 rounded-xl font-semibold no-underline border border-white/20 text-band-ink hover:bg-white/10">
@@ -221,8 +221,8 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <a href={lang === 'en' ? '/outils/powerdocu/?lang=en' : '/outils/powerdocu/?lang=fr'} className="block rounded-2xl overflow-hidden border border-white/10" aria-label={lang === 'en' ? 'Open PowerDocu Viewer' : 'Ouvrir PowerDocu Viewer'}>
-            <img src="/outils/apercu-powerdocu.jpg" alt="" width={1440} height={900} loading="lazy" className="w-full h-auto" />
+          <a href={lang === 'en' ? '/outils/plano/?lang=en' : '/outils/plano/?lang=fr'} className="block rounded-2xl overflow-hidden border border-white/10" aria-label={lang === 'en' ? 'Open Plano' : 'Ouvrir Plano'}>
+            <img src="/outils/apercu-plano.jpg" alt="" width={1440} height={900} loading="lazy" className="w-full h-auto" />
           </a>
         </div>
       </section>

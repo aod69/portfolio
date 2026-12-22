@@ -1,4 +1,4 @@
-/* PowerDocu Viewer — thème unifié appliqué à toutes les pages PowerDocu.
+/* Plano — thème unifié appliqué à toutes les pages PowerDocu.
    Se charge après style.css : il remplace l'apparence sans toucher au contenu. */
 :root {
   --pdv-bg: #f6f7fb;

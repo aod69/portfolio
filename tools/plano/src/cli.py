@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PowerDocu Viewer Generator v__VERSION__
+Plano Generator v__VERSION__
 =============================
 
 Transforme un export PowerDocu (ZIP ou dossier) en documentation web navigable :
@@ -10,10 +10,10 @@ Excel, Outlook…), recherche dans les titres de toutes les pages, thème unifi�
 clair / sombre appliqué à chaque page, diagrammes zoomables.
 
 Usage :
-  python powerdocu_viewer.py <chemin_zip_ou_dossier>
-  python powerdocu_viewer.py "C:\\Exports\\Solution_X.zip"
-  python powerdocu_viewer.py "C:\\Exports\\Solution_X" --open
-  python powerdocu_viewer.py --help
+  python plano.py <chemin_zip_ou_dossier>
+  python plano.py "C:\\Exports\\Solution_X.zip"
+  python plano.py "C:\\Exports\\Solution_X" --open
+  python plano.py --help
 
 Ou par glisser-déposer : glissez un ZIP ou un dossier sur GenererViewer.bat.
 Version en ligne (sans installation) : __HOME_URL__
@@ -266,7 +266,7 @@ def process(input_path: Path, open_after: bool = False) -> int:
     log(f"{total} pages analysées, {changed} mises à jour.", "ok")
 
     sol = next((f for f in files if "/" not in f and re.match(r"solution-.*\.html?$", f, re.I)), None)
-    raw = {"title": detect_title(root, pages, sol), "files": files, "pages": pages, "generator": f"powerdocu_viewer.py v{VERSION}"}
+    raw = {"title": detect_title(root, pages, sol), "files": files, "pages": pages, "generator": f"plano.py v{VERSION}"}
 
     apps = sum(1 for f in files if f.startswith("AppDoc ") and re.search(r"/index-[^/]+\.html?$", f))
     flows = sum(1 for f in files if f.startswith("FlowDoc ") and re.search(r"/index-[^/]+\.html?$", f))
@@ -298,12 +298,12 @@ def process(input_path: Path, open_after: bool = False) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        prog="powerdocu_viewer",
+        prog="plano",
         description="Transforme un export PowerDocu (ZIP ou dossier) en documentation web navigable.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=("Exemples :\n"
-                "  python powerdocu_viewer.py Solution_MaSolution.zip\n"
-                "  python powerdocu_viewer.py \"C:\\Exports\\Solution_MaSolution\" --open\n\n"
+                "  python plano.py Solution_MaSolution.zip\n"
+                "  python plano.py \"C:\\Exports\\Solution_MaSolution\" --open\n\n"
                 f"Version en ligne, sans installation : {HOME_URL}\n"),
     )
     parser.add_argument("input", help="ZIP ou dossier de l'export PowerDocu")

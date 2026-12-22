@@ -53,11 +53,11 @@ export function seoRoutes(): Seo[] {
     },
     {
       path: '/outils',
-      title: 'PowerDocu Viewer — documentation technique Power Platform gratuite',
+      title: 'Plano — documentation technique Power Platform gratuite',
       description: 'Générez la documentation d’une solution Power Platform depuis son export : applications, flux, tables Dataverse, diagrammes et contrôle qualité. Export Word, PDF ou HTML.',
       type: 'website',
       jsonLd: [
-        { '@type': 'SoftwareApplication', name: 'PowerDocu Viewer', url: `${SITE}/outils/powerdocu/`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Web', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, inLanguage: ['fr', 'en'], description: 'Documentation technique automatique des solutions Microsoft Power Platform : Power Apps, Power Automate, Dataverse. Diagrammes, contrôle qualité, export Word et PDF.', author: { '@id': `${SITE}/#person` } },
+        { '@type': 'SoftwareApplication', name: 'Plano', url: `${SITE}/outils/plano/`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Web', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, inLanguage: ['fr', 'en'], description: 'Documentation technique automatique des solutions Microsoft Power Platform : Power Apps, Power Automate, Dataverse. Diagrammes, contrôle qualité, export Word et PDF.', author: { '@id': `${SITE}/#person` } },
         crumbs([['Accueil', '/'], ['Outils', '/outils']]),
         person,
       ],

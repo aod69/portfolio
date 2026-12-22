@@ -1,4 +1,4 @@
-/* PowerDocu Viewer — script ajouté à chaque page PowerDocu. */
+/* Plano — script ajouté à chaque page PowerDocu. */
 (function () {
   var root = document.documentElement;
   var framed = false;

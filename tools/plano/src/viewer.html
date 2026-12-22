@@ -172,7 +172,7 @@ html.pdv-dark .error { color: #fda29b; }
     <div class="brand" id="brand" title="Accueil de la documentation">
       <div class="brand-mark" id="brand-mark">PD</div>
       <div style="min-width:0">
-        <div class="brand-name" id="brand-name">PowerDocu Viewer</div>
+        <div class="brand-name" id="brand-name">Plano</div>
         <div class="brand-sub" id="brand-sub">Documentation technique</div>
       </div>
     </div>
@@ -184,7 +184,7 @@ html.pdv-dark .error { color: #fda29b; }
       </div>
     </div>
     <nav class="tree" id="tree"></nav>
-    <div class="sidebar-foot"><span id="foot-info">PowerDocu Viewer v__VERSION__</span><a href="__HOME_URL__" target="_blank" rel="noopener" id="about-link">À propos</a></div>
+    <div class="sidebar-foot"><span id="foot-info">Plano v__VERSION__</span><a href="__HOME_URL__" target="_blank" rel="noopener" id="about-link">À propos</a></div>
   </aside>
   <header class="header">
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Ouvrir la navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -968,7 +968,7 @@ function downloadDoc(btn) {
     dir.file('_viewer/pdv-page.js', PAGE_JS);
     return viewerSource();
   }).then(function (src) {
-    var boot = JSON.stringify({ title: RAW.title, files: names.slice().sort(), pages: RAW.pages, generator: 'PowerDocu Viewer v__VERSION__ (web)' }).replace(/<\//g, '<\\/');
+    var boot = JSON.stringify({ title: RAW.title, files: names.slice().sort(), pages: RAW.pages, generator: 'Plano v__VERSION__ (web)' }).replace(/<\//g, '<\\/');
     var title = esc(RAW.title || 'Documentation') + ' — ' + T('Documentation technique');
     var out = src.replace(/<!--meta:start-->[\s\S]*?<!--meta:end-->/, '')
       .replace(/var THEME_CSS = .*;\n/, function () { return 'var THEME_CSS = null;\n'; })
@@ -979,8 +979,8 @@ function downloadDoc(btn) {
       .replace('var BOOT = null;', function () { return 'var BOOT = ' + boot + ';'; });
     dir.file('viewer.html', out);
     dir.file(LANG === 'en' ? 'README.txt' : 'LISEZMOI.txt', LANG === 'en'
-      ? 'Double-click viewer.html to browse the documentation (keep it in this folder).\r\nGenerated with PowerDocu Viewer - __HOME_URL__\r\n'
-      : 'Double-cliquez sur viewer.html pour consulter la documentation (gardez-le dans ce dossier).\r\nGénéré avec PowerDocu Viewer - __HOME_URL__\r\n');
+      ? 'Double-click viewer.html to browse the documentation (keep it in this folder).\r\nGenerated with Plano - __HOME_URL__\r\n'
+      : 'Double-cliquez sur viewer.html pour consulter la documentation (gardez-le dans ce dossier).\r\nGénéré avec Plano - __HOME_URL__\r\n');
     return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
   }).then(function (blob) {
     var a = document.createElement('a');
@@ -1002,7 +1002,7 @@ function webLanding() {
   if (LANG === 'en') {
     tree.innerHTML = '<div class="empty">Drop a PowerDocu export to display its documentation here.</div>';
     panel.innerHTML = '<div class="panel-inner">' +
-    '<h1>PowerDocu Viewer</h1>' +
+    '<h1>Plano</h1>' +
     '<p class="lead">Drop the <b>export of a Power Platform solution</b> (the ZIP exported from Power Apps) to generate its technical documentation directly, or a <a href="https://github.com/modery/PowerDocu" target="_blank" rel="noopener">PowerDocu</a> export. Export to Word, PDF or HTML: the whole solution, one app, one flow…</p>' +
     '<div class="drop" id="drop"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
     '<h2>Drop your solution ZIP here</h2><p>Power Platform solution export or PowerDocu export · or choose the file on your computer</p>' +
@@ -1019,7 +1019,7 @@ function webLanding() {
   } else {
   tree.innerHTML = '<div class="empty">Déposez un export PowerDocu pour afficher sa documentation ici.</div>';
   panel.innerHTML = '<div class="panel-inner">' +
-    '<h1>PowerDocu Viewer</h1>' +
+    '<h1>Plano</h1>' +
     '<p class="lead">Déposez <b>l’export d’une solution Power Platform</b> (le ZIP exporté depuis Power Apps) pour générer directement sa documentation technique, ou un export <a href="https://github.com/modery/PowerDocu" target="_blank" rel="noopener">PowerDocu</a>. Exportez en Word, PDF ou HTML : toute la solution, une application, un flux…</p>' +
     '<div class="drop" id="drop"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
     '<h2>Déposez le ZIP de votre solution ici</h2><p>export de solution Power Platform ou export PowerDocu · ou choisissez le fichier sur votre ordinateur</p>' +

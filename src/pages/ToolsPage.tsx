@@ -2,15 +2,15 @@ import { links } from '../content'
 import { useLang, useTitle } from '../lib/i18n'
 
 const wrap = 'max-w-[1160px] mx-auto px-6'
-const TOOL_URL = '/outils/powerdocu/'
-const ZIP_URL = '/downloads/powerdocu-viewer.zip'
+const TOOL_URL = '/outils/plano/'
+const ZIP_URL = '/downloads/plano.zip'
 const SOURCE_URL = 'https://github.com/modery/PowerDocu'
 
 const t = {
   fr: {
     title: 'Outils',
     eyebrow: 'Outil gratuit',
-    name: 'PowerDocu Viewer',
+    name: 'Plano',
     lead:
       "Génère la documentation technique d'une solution Power Platform directement depuis son export : applications, écrans et formules, flux et étapes, tables Dataverse, sources de données par catégorie et contrôle qualité. Export en Word, PDF ou HTML, pour toute la solution ou un seul élément.",
     open: "Ouvrir l'outil en ligne",
@@ -48,7 +48,7 @@ const t = {
     notes: [
       'PDF : la fenêtre d’impression s’ouvre, choisissez « Enregistrer au format PDF ». Word : le sommaire se complète avec les numéros de page à l’ouverture.',
       'Le site HTML hors ligne ne contient que les éléments cochés : pratique pour envoyer la documentation d’un seul flux.',
-      'Le script PowerDocu modifie les pages en place et peut être relancé sans risque.',
+      'Le script Plano modifie les pages PowerDocu en place et peut être relancé sans risque.',
     ],
     credit: 'Compatible avec les exports de',
     contact: 'Une question ou une idée d’amélioration ?',
@@ -56,7 +56,7 @@ const t = {
   en: {
     title: 'Tools',
     eyebrow: 'Free tool',
-    name: 'PowerDocu Viewer',
+    name: 'Plano',
     lead:
       'Generates the technical documentation of a Power Platform solution straight from its export: apps, screens and formulas, flows and steps, Dataverse tables, data sources by category and a quality check. Export to Word, PDF or HTML, for the whole solution or a single item.',
     open: 'Open the online tool',
@@ -94,7 +94,7 @@ const t = {
     notes: [
       'PDF: the print window opens, choose “Save as PDF”. Word: the table of contents gets its page numbers when the file opens.',
       'The offline HTML site only contains the ticked items: handy to send the documentation of a single flow.',
-      'The PowerDocu script updates pages in place and is safe to rerun.',
+      'The Plano script updates PowerDocu pages in place and is safe to rerun.',
     ],
     credit: 'Compatible with exports from',
     contact: 'A question or an idea for improvement?',
@@ -147,7 +147,7 @@ export default function ToolsPage() {
           </p>
         </div>
         <a href={toolUrl} className="block rounded-2xl overflow-hidden border border-line bg-surface shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)]">
-          <img src="/outils/apercu-powerdocu.jpg" alt={x.previewAlt} width={1440} height={900} className="w-full h-auto" loading="eager" />
+          <img src="/outils/apercu-plano.jpg" alt={x.previewAlt} width={1440} height={900} className="w-full h-auto" loading="eager" />
         </a>
       </section>
 
@@ -176,7 +176,7 @@ export default function ToolsPage() {
             <Steps items={x.local} />
             <div className="flex flex-col gap-2">
               <p className="text-sm text-subtle">{x.cli}</p>
-              <pre className="bg-surface-2 border border-line rounded-xl px-4 py-3 text-[13px] overflow-x-auto"><code>python powerdocu_viewer.py "C:\Exports\Solution_MaSolution.zip" --open</code></pre>
+              <pre className="bg-surface-2 border border-line rounded-xl px-4 py-3 text-[13px] overflow-x-auto"><code>python plano.py "C:\Exports\Solution_MaSolution.zip" --open</code></pre>
             </div>
             <a href={ZIP_URL} download className="mt-auto font-semibold text-accent hover:text-accent-hover no-underline">{x.download} ↓</a>
           </div>

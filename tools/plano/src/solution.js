@@ -1120,7 +1120,7 @@ function docxBlob(sections, meta) {
   z.file('word/header1.xml', header);
   z.file('word/footer1.xml', footer);
   var now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-  z.file('docProps/core.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + xe(meta.title + ' — ' + meta.subtitle) + '</dc:title><dc:creator>PowerDocu Viewer</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + now + '</dcterms:modified></cp:coreProperties>');
+  z.file('docProps/core.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + xe(meta.title + ' — ' + meta.subtitle) + '</dc:title><dc:creator>Plano</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + now + '</dcterms:modified></cp:coreProperties>');
   return WIMG.reduce(function (pr, im) { return pr.then(function () { return svgToPng(im.svg, im.w, im.h).then(function (png) { z.file('word/media/diagram' + im.id + '.png', png); }); }); }, Promise.resolve())
     .then(function () { return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', compression: 'DEFLATE' }); });
 }

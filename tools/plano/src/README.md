@@ -1,4 +1,4 @@
-# PowerDocu Viewer v__VERSION__
+# Plano v__VERSION__
 
 Transforme un export [PowerDocu](https://github.com/modery/PowerDocu) en documentation technique navigable et uniforme.
 
@@ -30,7 +30,7 @@ Ce script reste utile pour restyler un export PowerDocu existant.
 
 1. Dans PowerDocu, documentez votre solution en choisissant le format **HTML**.
 2. Glissez le **ZIP** ou le **dossier** de l'export sur `GenererViewer.bat`.
-   - Ou en ligne de commande : `python powerdocu_viewer.py "C:\Exports\Solution_MaSolution.zip" --open`
+   - Ou en ligne de commande : `python plano.py "C:\Exports\Solution_MaSolution.zip" --open`
 3. La documentation s'ouvre dans le navigateur. Ensuite, double-cliquez sur `viewer.html` dans le dossier de l'export.
 
 ## Bon à savoir

@@ -190,12 +190,12 @@ const fr = {
       imageUrl: '',
     },
     {
-      title: 'PowerDocu Viewer',
+      title: 'Plano',
       text: "Outil gratuit qui génère la documentation technique d'une solution Power Platform directement depuis son export : applications, flux, tables, sources de données et contrôle qualité. Export Word, PDF ou HTML, pour toute la solution ou un seul flux.",
       tags: ['Power Platform', 'Python', 'JavaScript', 'ALM'],
       url: '/outils/',
       urlLabel: "Voir l'outil",
-      imageUrl: '/outils/apercu-powerdocu.jpg',
+      imageUrl: '/outils/apercu-plano.jpg',
     },
   ],
   skills: [
@@ -393,12 +393,12 @@ const en: Content = {
       imageUrl: '',
     },
     {
-      title: 'PowerDocu Viewer',
+      title: 'Plano',
       text: 'Free tool that generates the technical documentation of a Power Platform solution straight from its export: apps, flows, tables, data sources and a quality check. Export to Word, PDF or HTML, for the whole solution or a single flow.',
       tags: ['Power Platform', 'Python', 'JavaScript', 'ALM'],
       url: '/outils/',
       urlLabel: 'See the tool',
-      imageUrl: '/outils/apercu-powerdocu.jpg',
+      imageUrl: '/outils/apercu-plano.jpg',
     },
   ],
   skills: [

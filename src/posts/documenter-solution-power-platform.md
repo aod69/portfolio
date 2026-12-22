@@ -7,13 +7,13 @@ date: 2026-12-21
 draft: false
 ---
 
-> **Consultants et développeurs Power Platform : [essayez l'outil gratuitement](/outils/powerdocu/).** Déposez le ZIP de votre solution, la documentation est prête.
+> **Consultants et développeurs Power Platform : [essayez l'outil gratuitement](/outils/plano/).** Déposez le ZIP de votre solution, la documentation est prête.
 
 ## Pourquoi c'est toujours la dernière tâche
 
 Une solution Power Platform livrée sans documentation devient vite difficile à reprendre : quelles tables utilise l'application, quel flux envoie quel e-mail, quelle variable d'environnement modifier entre la recette et la production… Rédiger tout cela à la main prend des heures, et le document est obsolète à la version suivante.
 
-J'ai construit **PowerDocu Viewer** pour générer cette documentation automatiquement à partir de ce qui existe déjà : **l'export de la solution**.
+J'ai construit **Plano** pour générer cette documentation automatiquement à partir de ce qui existe déjà : **l'export de la solution**.
 
 ## Ce qui est documenté
 
@@ -27,7 +27,7 @@ J'ai construit **PowerDocu Viewer** pour générer cette documentation automatiq
 ## Mode opératoire
 
 1. Dans **Power Apps › Solutions**, sélectionnez la solution puis **Exporter** (gérée ou non gérée).
-2. Ouvrez **[PowerDocu Viewer](/outils/powerdocu/)** et déposez le ZIP obtenu, sans le décompresser.
+2. Ouvrez **[Plano](/outils/plano/)** et déposez le ZIP obtenu, sans le décompresser.
 3. Naviguez dans la documentation : arborescence, recherche dans les formules et les étapes (touche `/`), diagrammes zoomables.
 4. Cliquez sur **Exporter** et choisissez le format (**Word**, **PDF** ou **site HTML hors ligne**) et le contenu : toute la solution, une application, **un seul flux** ou une sélection par cases à cocher.
 
@@ -41,4 +41,4 @@ Le fichier est **lu uniquement dans votre navigateur** : rien n'est envoyé sur 
 
 ## À vous de jouer
 
-**[Ouvrir PowerDocu Viewer](/outils/powerdocu/)**. Une remarque, une idée d'amélioration ou une solution qui pose problème ? Écrivez-moi, je fais évoluer l'outil avec les retours des consultants et développeurs qui l'utilisent.
+**[Ouvrir Plano](/outils/plano/)**. Une remarque, une idée d'amélioration ou une solution qui pose problème ? Écrivez-moi, je fais évoluer l'outil avec les retours des consultants et développeurs qui l'utilisent.

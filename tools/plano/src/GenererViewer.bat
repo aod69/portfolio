@@ -1,6 +1,6 @@
 @echo off
 REM ================================================================
-REM  PowerDocu Viewer v__VERSION__ - lanceur Windows
+REM  Plano v__VERSION__ - lanceur Windows
 REM  Glissez un ZIP ou un dossier PowerDocu sur ce fichier,
 REM  ou double-cliquez pour saisir un chemin.
 REM ================================================================
@@ -8,7 +8,7 @@ setlocal EnableDelayedExpansion
 chcp 65001 >nul
 
 set "SCRIPT_DIR=%~dp0"
-set "PY_SCRIPT=%SCRIPT_DIR%powerdocu_viewer.py"
+set "PY_SCRIPT=%SCRIPT_DIR%plano.py"
 
 set "PY="
 where py >nul 2>nul && set "PY=py -3"
@@ -30,7 +30,7 @@ if not defined PY (
 
 if not exist "%PY_SCRIPT%" (
     echo.
-    echo [ERREUR] powerdocu_viewer.py est introuvable a cote de ce fichier.
+    echo [ERREUR] plano.py est introuvable a cote de ce fichier.
     echo Attendu ici : %PY_SCRIPT%
     pause
     exit /b 1
@@ -38,7 +38,7 @@ if not exist "%PY_SCRIPT%" (
 
 if "%~1"=="" (
     echo.
-    echo === PowerDocu Viewer ===
+    echo === Plano ===
     echo Glissez un ZIP ou un dossier sur ce fichier, ou saisissez un chemin.
     echo.
     set /p "INPUT_PATH=Chemin du ZIP ou du dossier : "
